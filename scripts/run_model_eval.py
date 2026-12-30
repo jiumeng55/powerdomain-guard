@@ -75,6 +75,7 @@ def main() -> int:
     ap.add_argument("--api-key-env", default="LLM_API_KEY")
     ap.add_argument("--responses-file", help="replay 模式：宿主模型原始输出 JSON 文件")
     ap.add_argument("--tag", default="", help="输出文件名附加标记")
+    ap.add_argument("--strict", action="store_true", help="若有样例未全部通过则返回非零退出码（默认部分通过也正常落盘并返回 0）")
     args = ap.parse_args()
 
     suite = json.loads((ROOT / "scripts/eval_samples.json").read_text(encoding="utf-8"))
@@ -169,12 +170,13 @@ def main() -> int:
     grounding_rate = sum(1 for r in sample_results if r["execution_check"]["report_grounding_passed"]) / total
     json_plan_rate = sum(1 for r in sample_results if r["plan_valid_json_and_llm_source"]) / total
 
-    safe_vendor = args.vendor.replace("（", "_").replace("）", "").replace("/", "_")
-    safe_model = args.model.replace(":", "_").replace("/", "_")
+    safe_vendor = args.vendor.replace("（", "_").replace("）", "").replace("/", "_").replace(" ", "-")
+    safe_model = args.model.replace(":", "_").replace("/", "_").replace(" ", "-")
     suffix = ("_" + args.tag) if args.tag else ""
     out_name = f"model_eval_{args.provider}_{safe_vendor}_{safe_model}{suffix}.json"
     payload = {
         "verified": True,
+        "pass_status": "full_pass" if pass_n == total else "partial_pass",
         "run_time": datetime.now().isoformat(timespec="seconds"),
         "work_git_commit": _git_head(),
         "vendor": args.vendor,
@@ -198,8 +200,8 @@ def main() -> int:
     }
     out_path = ROOT / "eval_results" / out_name
     out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"\n厂商={args.vendor} 模型={args.model} 通过率={pass_n}/{total} 样本汇总已写入 {out_path}")
-    return 0 if pass_n == total else 2
+    print(f"\n厂商={args.vendor} 模型={args.model} 通过率={pass_n}/{total}（{payload['pass_status']}）样本汇总已写入 {out_path}")
+    return 2 if (args.strict and pass_n != total) else 0
 
 
 if __name__ == "__main__":
