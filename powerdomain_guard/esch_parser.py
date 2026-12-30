@@ -175,6 +175,10 @@ def parse_esch2(path: Path) -> Dict[str, dict]:
     """解析单个 .esch2 中的图页段，返回 designator -> 原始器件字典（含 pin_objs）。"""
     sections = parse_esch2_sections(Path(path))
     symbols = _build_symbols(sections)
+    device_meta: Dict[str, dict] = {}
+    for sec in sections:
+        if sec["docType"] == "DEVICE" and sec["by_t"].get("META"):
+            device_meta[sec["uuid"]] = next(iter(sec["by_t"]["META"].values()))
     merged: Dict[str, dict] = {}
 
     for sec in sections:
@@ -250,6 +254,13 @@ def parse_esch2(path: Path) -> Dict[str, dict]:
                     number=str(pnum), name=pname, net=net_of_point(nx, ny),
                     pin_type=ptype, x=nx, y=ny,
                 )
+            dm = device_meta.get(str(ca.get("Device") or ""), {})
+            merged_props = dict(dm.get("attributes") or {})
+            for k, v in ca.items():
+                if v is not None:
+                    merged_props[k] = v
+            merged_props["DeviceName"] = dm.get("title") or merged_props.get("DeviceName") or ""
+            merged_props["_tags"] = dm.get("tags") or []
             merged[des] = {
                 "cid": cid,
                 "partId": part_id,
@@ -257,17 +268,36 @@ def parse_esch2(path: Path) -> Dict[str, dict]:
                 "x": rx,
                 "y": ry,
                 "rotation": rot,
-                "props": {k: v for k, v in ca.items()},
+                "props": merged_props,
                 "pin_objs": pin_objs,
             }
     return merged
 
 
-def _resolve_value(props: Dict[str, Any], fallback: str) -> str:
-    v = props.get("Value")
-    if v and not str(v).startswith("="):
-        return str(v)
-    return str(props.get("Manufacturer Part") or fallback)
+def _clean_str(v: Any) -> str:
+    s = str(v or "")
+    return "" if s.startswith("=") else s
+
+
+def _component_from_props(des: str, props: Dict[str, Any], pins: Dict[str, PinInfo], **kw) -> Component:
+    mfr_part = _clean_str(props.get("Manufacturer Part"))
+    dev_name = _clean_str(props.get("DeviceName")) or mfr_part or _clean_str(props.get("Device"))
+    value = _clean_str(props.get("Value")) or mfr_part or dev_name
+    desc = _clean_str(props.get("Description")) or _clean_str(props.get("LCSC Part Name"))
+    return Component(
+        designator=des,
+        primitive_id=str(props.get("Unique ID") or kw.get("primitive_id") or ""),
+        name=dev_name or _clean_str(props.get("Name")),
+        supplier_part=_clean_str(props.get("Supplier Part")),
+        manufacturer_part=mfr_part,
+        value=value,
+        description=desc,
+        x=float(kw.get("x", 0.0)),
+        y=float(kw.get("y", 0.0)),
+        rotation=float(kw.get("rotation", 0.0) or 0.0),
+        pins=pins,
+        props=props,
+    )
 
 
 def load_eprj3(project: str | Path) -> BoardData:
@@ -292,20 +322,9 @@ def load_eprj3(project: str | Path) -> BoardData:
     components: Dict[str, Component] = {}
     for f in sch_files:
         for des, raw in parse_esch2(f).items():
-            props = raw["props"]
-            components[des] = Component(
-                designator=des,
-                primitive_id=raw["cid"],
-                name=str(props.get("Name") or props.get("DeviceName") or props.get("Manufacturer Part") or raw.get("partId") or ""),
-                supplier_part=str(props.get("Supplier Part") or ""),
-                manufacturer_part=str(props.get("Manufacturer Part") or ""),
-                value=_resolve_value(props, raw.get("partId", "")),
-                description=str(props.get("Description") or props.get("LCSC Part Name") or ""),
-                x=raw["x"],
-                y=raw["y"],
-                rotation=raw["rotation"],
-                pins=raw["pin_objs"],
-                props=props,
+            components[des] = _component_from_props(
+                des, raw["props"], raw["pin_objs"],
+                primitive_id=raw["cid"], x=raw["x"], y=raw["y"], rotation=raw["rotation"],
             )
 
     return BoardData(
@@ -341,17 +360,7 @@ def load_from_netlist(netlist: dict, project_path: str = "", pin_types: Optional
                 net=str(pi.get("net") or ""),
                 pin_type=ptype,
             )
-        comps[des] = Component(
-            designator=des,
-            primitive_id=str(props.get("Unique ID") or _gkey),
-            name=str(props.get("DeviceName") or props.get("Manufacturer Part") or props.get("Name") or ""),
-            supplier_part=str(props.get("Supplier Part") or ""),
-            manufacturer_part=str(props.get("Manufacturer Part") or ""),
-            value=str(props.get("Value") or props.get("Manufacturer Part") or ""),
-            description=str(props.get("LCSC Part Name") or props.get("Description") or ""),
-            pins=pins,
-            props=props,
-        )
+        comps[des] = _component_from_props(des, props, pins, primitive_id=str(props.get("Unique ID") or _gkey))
     return BoardData(
         source="cli",
         project_path=project_path,
