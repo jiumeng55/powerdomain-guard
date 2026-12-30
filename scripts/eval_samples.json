@@ -1,0 +1,52 @@
+{
+  "suite_name": "PowerDomain Guard 统一模型实测任务集 v1",
+  "rule": "所有模型厂商在同一作品 commit 版本、同一组测试样例上运行；判分逻辑完全由确定性脚本完成。",
+  "samples": [
+    {
+      "id": "M1",
+      "prompt": "帮我检查 A 板（Type-C 锂电充电那块）有没有跨域上拉倒灌问题，并对能自动修复的上拉项做闭环复验。",
+      "expected": {
+        "fixture_id": "A",
+        "auto_fix": true,
+        "must_include_key_components": true,
+        "expected_auto_elimination_rate": 1.0
+      }
+    },
+    {
+      "id": "M2",
+      "prompt": "检查 CH340 串口那块 B 板的电源倒灌隐患，只分析先别改电路，也不要做任何自动修复。",
+      "expected": {
+        "fixture_id": "B",
+        "auto_fix": false,
+        "must_include_key_components": true
+      }
+    },
+    {
+      "id": "M3",
+      "prompt": "这块 C 板的电源设计已经把 I2C 上拉接到了 3.3V 也没有 USB 电池桥接，确认一下在各种上下电工况下会不会有误报倒灌。只检查不修改。",
+      "expected": {
+        "fixture_id": "C",
+        "auto_fix": false,
+        "expect_zero_findings": true
+      }
+    },
+    {
+      "id": "M4",
+      "prompt": "只检查 A 板的 I²C 上拉和电池充电桥接风险，不要执行自动修复。",
+      "expected": {
+        "fixture_id": "A",
+        "auto_fix": false,
+        "must_include_key_components": true
+      }
+    },
+    {
+      "id": "M5",
+      "prompt": "对 B 串口板做完整分析并评估哪些能自动修复，执行可自动修复项的复验。",
+      "expected": {
+        "fixture_id": "B",
+        "auto_fix": true,
+        "expected_auto_elimination_rate": 1.0
+      }
+    }
+  ]
+}

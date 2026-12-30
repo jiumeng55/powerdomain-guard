@@ -1,0 +1,95 @@
+{
+  "suite": "PowerDomain Guard 立项目标一键验收套件",
+  "generated_at": "2026-12-30T13:00:37",
+  "passed_cases": 7,
+  "total_cases": 7,
+  "weighted_completion_percent": 100.0,
+  "contest_threshold_percent": 80.0,
+  "meets_80_percent_threshold": true,
+  "all_cases_passed": true,
+  "unit_test_methods": 17,
+  "live_cli_verification": {
+    "repo_fixtures_untouched": true,
+    "runs": {
+      "A": {
+        "success": true,
+        "auto_target_elimination_rate": 1.0,
+        "drc_error_fatal_before": 0,
+        "drc_error_fatal_after": 0,
+        "rollback_exact_hash_match": true
+      },
+      "B": {
+        "success": true,
+        "auto_target_elimination_rate": 1.0,
+        "drc_error_fatal_before": 0,
+        "drc_error_fatal_after": 0,
+        "rollback_exact_hash_match": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "TC-01",
+      "name": "离线 .eprj3 解析与官方 CLI 基准网表一致性",
+      "command": "python -m unittest tests.test_eprj3_parser -v",
+      "expected": "3 个工程离线重建的引脚网络与官方 getNetlistFile 完全一致（0 引脚差异）",
+      "actual": "A: 离线60脚/官方60脚, 差异0；B: 离线40脚/官方40脚, 差异0；C: 离线58脚/官方58脚, 差异0",
+      "passed": true,
+      "weight": 0.1
+    },
+    {
+      "case_id": "TC-02",
+      "name": "正确电源设计负样本 C 全工况零误报",
+      "command": "python scripts/run_case_suite.py（案例2：运行 C 的 5 种供电工况）",
+      "expected": "5 个供电工况下倒灌风险 0 条，误报率 0%（立项指标 ≤10%）",
+      "actual": "工况数 5，倒灌风险 0 条，误报率 0/5 工况 = 0.0%",
+      "passed": true,
+      "weight": 0.15
+    },
+    {
+      "case_id": "TC-03",
+      "name": "正样本跨域上拉/桥接/推挽倒灌核心缺陷检出",
+      "command": "python scripts/run_case_suite.py（案例3：对照 ground_truth.json）",
+      "expected": "核心缺陷检出率 ≥90%（ground_truth 共 6 项）",
+      "actual": "检出 6/6，检出率 100.0%，漏检 0 项",
+      "passed": true,
+      "weight": 0.25
+    },
+    {
+      "case_id": "TC-04",
+      "name": "跨域上拉改轨与桥接隔离闭环修复复验",
+      "command": "python scripts/run_case_suite.py（案例4：verify_offline_fix 重读补丁后网表）",
+      "expected": "自动修复目标消除率 =100%，各负载 IC 正常供电来源连通性 100% 保持",
+      "actual": "A 消除率 100.0%、B 消除率 100.0%；正常供电连通保持=True",
+      "passed": true,
+      "weight": 0.2
+    },
+    {
+      "case_id": "TC-05",
+      "name": "不可自动修复项边界诚实标注（推挽电平转换人工建议）",
+      "command": "python -m unittest tests.test_fix_loop.TestFixLoop.test_fixture_b_auto_and_manual_boundary -v",
+      "expected": "CH340 5V 推挽倒灌必须给出电平转换/限流建议且不标记为 auto_supported",
+      "actual": "涉及 U1 的发现 2 条，全部 auto_supported=False 且含电平转换建议=True",
+      "passed": true,
+      "weight": 0.05
+    },
+    {
+      "case_id": "TC-06",
+      "name": "工程快照备份与哈希校验回滚",
+      "command": "python -m unittest tests.test_fix_loop.TestFixLoop.test_snapshot_restore_integrity -v",
+      "expected": "被改写的工程文件经快照恢复后 SHA256 逐文件完全一致",
+      "actual": "rollback_exact_hash_match=True",
+      "passed": true,
+      "weight": 0.05
+    },
+    {
+      "case_id": "TC-07",
+      "name": "全量单元测试套件一键回归（≥3 个可运行测试案例）",
+      "command": "python -m unittest discover -s tests -v",
+      "expected": "测试案例数 ≥3 且 failures=0、errors=0",
+      "actual": "运行 17 个测试方法，failures=0，errors=0",
+      "passed": true,
+      "weight": 0.2
+    }
+  ]
+}
