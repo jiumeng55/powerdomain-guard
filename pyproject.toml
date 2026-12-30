@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "powerdomain-guard"
+version = "0.1.0"
+description = "嘉立创EDA 电源域倒灌与上电时序安全 Agent（AI Agent 赛道）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "jiumeng55" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[project.scripts]
+powerdomain-guard = "powerdomain_guard.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["powerdomain_guard*"]
