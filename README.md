@@ -144,12 +144,14 @@ python scripts/build_fixtures.py
 
 本作品通过 OpenAI 兼容 API、本地 Ollama API 与 WorkBuddy Agent 宿主接入模型，模型只负责任务规划与中文解释，安全判定由确定性求解器完成并配防幻觉校验器。
 
-按「**同一作品 commit（`a72604ef5d7d52665bc4bea5e898b170b7eb589b`）+ 同一测试集（`scripts/eval_samples.json`）+ 同一判分器**」实测结果如下（完整分析见 `docs/model-compatibility.md`）：
+按「**同一作品 commit（`51fe4b7c45007eef851c6fa9f035723faac42831`）+ 同一测试集（`scripts/eval_samples.json`）+ 同一判分器**」实测结果如下（完整分析见 `docs/model-compatibility.md`）：
 
 | 厂商 | 模型名称与版本 | 接入方式 | 样例通过率 | 状态 | 证据文件 |
 | --- | --- | --- | --- | --- | --- |
-| 月之暗面（Moonshot AI） | `Kimi-K3.2-Flash` | WorkBuddy Agent 宿主（`--provider replay` 生产流程核验） | **5/5（100%）** | `full_pass`（全通过实测厂商） | `eval_results/model_eval_replay_月之暗面_Moonshot-AI_Kimi-K3.2-Flash_host.json` |
-| 阿里巴巴（通义千问） | `qwen2.5:0.5b` | 本地 Ollama HTTP API（`--provider ollama-native` 真实推理） | **5/5（100%）** | `full_pass`（全通过实测厂商） | `eval_results/model_eval_ollama-native_阿里巴巴_通义千问_qwen2.5_0.5b.json` |
+| **DeepSeek** | `deepseek-v4-pro`（指纹 `d400d062…`） | DeepSeek 官方 OpenAI 兼容 HTTPS API 实调 | **5/5（100%）** | `full_pass`（报名计划厂商，已兑现） | `eval_results/model_eval_openai_DeepSeek_deepseek-v4-pro_pro.json` |
+| DeepSeek（同厂商补充型号） | `deepseek-flash`（指纹 `73542ed2…`） | DeepSeek 官方 OpenAI 兼容 HTTPS API 实调 | **5/5（100%）** | `full_pass`（同厂商只计 1 家） | `eval_results/model_eval_openai_DeepSeek_deepseek-flash_flash.json` |
+| **月之暗面（Moonshot AI）** | `Kimi-K3.2-Flash` | WorkBuddy Agent 宿主（`--provider replay` 生产流程核验） | **5/5（100%）** | `full_pass`（报名计划厂商，已兑现） | `eval_results/model_eval_replay_月之暗面_Moonshot-AI_Kimi-K3.2-Flash_host.json` |
+| **阿里巴巴（通义千问）** | `qwen2.5:0.5b` | 本地 Ollama HTTP API（`--provider ollama-native` 真实推理） | **5/5（100%）** | `full_pass`（全通过实测厂商） | `eval_results/model_eval_ollama-native_阿里巴巴_通义千问_qwen2.5_0.5b.json` |
 | Google | `gemma3:1b` | 本地 Ollama HTTP API（真实推理） | **3/5（60%）** | `partial_pass`（部分通过，如实保留，不计入全通过厂商） | `eval_results/model_eval_ollama-native_Google_gemma3_1b.json` |
 
 **运行记录包含内容**：每家 JSON 都记录 `vendor`、`model_name`、`model_version_fingerprint`（API 返回的 `model` 或宿主标识）、`work_git_commit`、完整运行 `command`、5 个测试样例的 `prompt`、`expected`、模型原始回复 `raw_response`（`llm_call_records` 内）、工具执行摘要、token 用量与耗时，以及逐项判分细节。
@@ -162,11 +164,13 @@ python scripts/run_model_eval.py --provider ollama-native --vendor "阿里巴巴
 # WorkBuddy 宿主回放实测
 python scripts/run_model_eval.py --provider replay --vendor "月之暗面（Moonshot AI）" --model Kimi-K3.2-Flash --responses-file eval_results/workbuddy_host_kimi_raw_outputs.json --tag host
 
-# DeepSeek 等任意 OpenAI 兼容 API（适配器已实现；未配置 API Key 时不会伪造调用，需先 export LLM_API_KEY）
-python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-chat --base-url https://api.deepseek.com/v1
+# DeepSeek 官方 API（本次已实测通过；密钥通过环境变量 LLM_API_KEY 传入，不写进代码与记录）
+export LLM_API_KEY="sk-你的真实Key"
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-v4-pro --base-url https://api.deepseek.com/v1 --tag pro
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-flash --base-url https://api.deepseek.com/v1 --tag flash
 ```
 
-> 诚实声明：报名表「计划接入厂商」中的 **月之暗面已实测 `full_pass` 通过**；`DeepSeek` 的适配代码已实现，因当前未配置 DeepSeek 官方 API Key，**未声称已实测通过**。同一家厂商只计一次，只把 `full_pass` 的月之暗面与阿里巴巴通义千问计为 2 家全通过实测厂商（已满足「至少验证一家厂商」规则）。
+> 实测声明：**报名表「计划接入厂商」中的 `DeepSeek` 与 `月之暗面（Moonshot AI）` 两家现已全部实测 `full_pass` 通过**。连同阿里巴巴通义千问 `qwen2.5:0.5b`，全通过实测厂商共 **3 家**（同一厂商多个型号只计 1 家），远超「至少验证一家厂商」要求；Google `gemma3:1b` 的 `partial_pass`（3/5）如实保留，不虚报为全通过。
 
 ## 7. 目标验收表与演示视频材料
 

@@ -1,8 +1,8 @@
 {
   "verified": true,
   "pass_status": "full_pass",
-  "run_time": "2026-12-30T13:16:38",
-  "work_git_commit": "a72604ef5d7d52665bc4bea5e898b170b7eb589b",
+  "run_time": "2026-12-30T14:34:11",
+  "work_git_commit": "51fe4b7c45007eef851c6fa9f035723faac42831",
   "vendor": "阿里巴巴（通义千问）",
   "model_name": "qwen2.5:0.5b",
   "model_version_fingerprint": "qwen2.5:0.5b",
@@ -55,7 +55,7 @@
         "auto_key_elimination_rate": 1.0
       },
       "passed": true,
-      "wall_latency_ms": 44297.3,
+      "wall_latency_ms": 48222.5,
       "llm_call_records": [
         {
           "vendor": "阿里巴巴（通义千问）",
@@ -71,7 +71,7 @@
             "focus": "all",
             "reason_zh": "检查A板是否有跨域上拉倒灌问题，并对能自动修复的上拉项做闭环复验。"
           },
-          "latency_ms": 4726.4,
+          "latency_ms": 8198.6,
           "usage": {
             "prompt_eval_count": 360,
             "eval_count": 50
@@ -273,7 +273,7 @@
             },
             "manual_advice_count": 0
           },
-          "latency_ms": 39490.3,
+          "latency_ms": 39959.1,
           "usage": {
             "prompt_eval_count": 1384,
             "eval_count": 1205
@@ -305,8 +305,8 @@
         "tool_result_meets_expectation": true,
         "auto_fix_elimination_ok": true,
         "report_grounding_passed": true,
-        "summary_source": "llm_verified",
-        "summary_zh": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 4, \"by_rule\": {\"UNPOWERED_RAIL_BACKFEED\": 4}, \"by_severity\": {\"critical\": 4}, \"auto_fixable_findings\": 2, \"manual_advice_findings\": 2}, \"findings_brief\": [{\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
+        "summary_source": "deterministic_template",
+        "summary_zh": "本次对目标嘉立创EDA工程共执行 5 个上下电工况的确定性求解，检出跨域倒灌/桥接风险记录 4 条（Critical 4、High 0、Warn 0），其中支持自动修复 2 条、需人工方案 2 条。",
         "summary_grounding_detail": {
           "passed": true,
           "unknown_designators": [],
@@ -316,7 +316,7 @@
         "auto_key_elimination_rate": null
       },
       "passed": true,
-      "wall_latency_ms": 19353.6,
+      "wall_latency_ms": 121579.2,
       "llm_call_records": [
         {
           "vendor": "阿里巴巴（通义千问）",
@@ -332,7 +332,7 @@
             "focus": "all",
             "reason_zh": "检查 CH340 串口那块 B 板的电源倒灌隐患"
           },
-          "latency_ms": 3789.5,
+          "latency_ms": 1474.4,
           "usage": {
             "prompt_eval_count": 355,
             "eval_count": 43
@@ -341,81 +341,8 @@
           "error": ""
         },
         {
-          "vendor": "阿里巴巴（通义千问）",
-          "model": "qwen2.5:0.5b",
-          "base_url": "http://127.0.0.1:11434",
-          "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
-          "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 4, \"by_rule\": {\"UNPOWERED_RAIL_BACKFEED\": 4}, \"by_severity\": {\"critical\": 4}, \"auto_fixable_findings\": 2, \"manual_advice_findings\": 2}, \"findings_brief\": [{\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
-          "raw_response": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 4, \"by_rule\": {\"UNPOWERED_RAIL_BACKFEED\": 4}, \"by_severity\": {\"critical\": 4}, \"auto_fixable_findings\": 2, \"manual_advice_findings\": 2}, \"findings_brief\": [{\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
-          "parsed_json": {
-            "analysis_summary": {
-              "scenario_count": 5,
-              "finding_total": 4,
-              "by_rule": {
-                "UNPOWERED_RAIL_BACKFEED": 4
-              },
-              "by_severity": {
-                "critical": 4
-              },
-              "auto_fixable_findings": 2,
-              "manual_advice_findings": 2
-            },
-            "findings_brief": [
-              {
-                "scenario": "USB_ONLY_NO_BAT",
-                "rule": "UNPOWERED_RAIL_BACKFEED",
-                "severity": "critical",
-                "key_component": "R3",
-                "source_net": "VBUS_5V",
-                "target_net": "+3V3",
-                "estimated_current_ma": 3.383,
-                "auto_supported": true,
-                "fix_kind": "retarget_pullup"
-              },
-              {
-                "scenario": "USB_ONLY_NO_BAT",
-                "rule": "UNPOWERED_RAIL_BACKFEED",
-                "severity": "critical",
-                "key_component": "U1",
-                "source_net": "VBUS_5V",
-                "target_net": "+3V3",
-                "estimated_current_ma": 97.143,
-                "auto_supported": false,
-                "fix_kind": "manual_level_shift"
-              },
-              {
-                "scenario": "RAIL_OFF:+3V3",
-                "rule": "UNPOWERED_RAIL_BACKFEED",
-                "severity": "critical",
-                "key_component": "R3",
-                "source_net": "VBUS_5V",
-                "target_net": "+3V3",
-                "estimated_current_ma": 3.383,
-                "auto_supported": true,
-                "fix_kind": "retarget_pullup"
-              },
-              {
-                "scenario": "RAIL_OFF:+3V3",
-                "rule": "UNPOWERED_RAIL_BACKFEED",
-                "severity": "critical",
-                "key_component": "U1",
-                "source_net": "VBUS_5V",
-                "target_net": "+3V3",
-                "estimated_current_ma": 97.143,
-                "auto_supported": false,
-                "fix_kind": "manual_level_shift"
-              }
-            ],
-            "fix_verification": {},
-            "manual_advice_count": 0
-          },
-          "latency_ms": 15513.2,
-          "usage": {
-            "prompt_eval_count": 611,
-            "eval_count": 432
-          },
-          "model_version_fingerprint": "qwen2.5:0.5b",
-          "error": ""
+          "error": "timed out",
+          "stage": "summary"
         }
       ]
     },
@@ -452,7 +379,7 @@
         "auto_key_elimination_rate": null
       },
       "passed": true,
-      "wall_latency_ms": 3676.6,
+      "wall_latency_ms": 3912.6,
       "llm_call_records": [
         {
           "vendor": "阿里巴巴（通义千问）",
@@ -468,7 +395,7 @@
             "focus": "all",
             "reason_zh": "确认在各种上下电工况下不会出现电源倒灌"
           },
-          "latency_ms": 1250.5,
+          "latency_ms": 1310.4,
           "usage": {
             "prompt_eval_count": 372,
             "eval_count": 37
@@ -496,7 +423,7 @@
             "fix_verification": {},
             "manual_advice_count": 0
           },
-          "latency_ms": 2355.9,
+          "latency_ms": 2523.2,
           "usage": {
             "prompt_eval_count": 250,
             "eval_count": 71
@@ -529,7 +456,7 @@
         "auto_fix_elimination_ok": true,
         "report_grounding_passed": true,
         "summary_source": "llm_verified",
-        "summary_zh": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
+        "summary_zh": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}]}",
         "summary_grounding_detail": {
           "passed": true,
           "unknown_designators": [],
@@ -539,7 +466,7 @@
         "auto_key_elimination_rate": null
       },
       "passed": true,
-      "wall_latency_ms": 32624.4,
+      "wall_latency_ms": 33442.0,
       "llm_call_records": [
         {
           "vendor": "阿里巴巴（通义千问）",
@@ -555,7 +482,7 @@
             "focus": "i2c_pullup",
             "reason_zh": "仅检查A板的I²C上拉和电池充电桥接风险"
           },
-          "latency_ms": 1575.7,
+          "latency_ms": 2409.8,
           "usage": {
             "prompt_eval_count": 346,
             "eval_count": 45
@@ -569,7 +496,7 @@
           "base_url": "http://127.0.0.1:11434",
           "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
           "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
-          "raw_response": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
+          "raw_response": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}]}",
           "parsed_json": {
             "analysis_summary": {
               "scenario_count": 5,
@@ -697,14 +624,12 @@
                 "auto_supported": true,
                 "fix_kind": "remove_bridge"
               }
-            ],
-            "fix_verification": {},
-            "manual_advice_count": 0
+            ]
           },
-          "latency_ms": 30967.0,
+          "latency_ms": 30969.3,
           "usage": {
             "prompt_eval_count": 1115,
-            "eval_count": 936
+            "eval_count": 922
           },
           "model_version_fingerprint": "qwen2.5:0.5b",
           "error": ""
@@ -734,7 +659,7 @@
         "auto_fix_elimination_ok": true,
         "report_grounding_passed": true,
         "summary_source": "llm_verified",
-        "summary_zh": "{\"总结\": \"在本次测试中，我们确定了4个已知的已自动修复并复验消除的问题，以及2个仍需人工加入电平转换/限流等方案的问题。这些问题主要集中在R3和U1的电平转换和限流方案上。在所有测试工况下，未检测到跨域倒灌，正常供电连通性正常。\"}",
+        "summary_zh": "{\"发现\": [{\"发现\": \"在测试工况下，未检出跨域倒灌，正常供电连通性正常。\", \"发现时间\": \"2021-01-01\"}, {\"发现\": \"在测试工况下，未检出跨域倒灌，正常供电连通性正常。\", \"发现时间\": \"2021-01-01\"}], \"总结\": \"在测试工况下，未检出跨域倒灌，正常供电连通性正常。\"}",
         "summary_grounding_detail": {
           "passed": true,
           "unknown_designators": [],
@@ -744,7 +669,7 @@
         "auto_key_elimination_rate": 1.0
       },
       "passed": true,
-      "wall_latency_ms": 4790.2,
+      "wall_latency_ms": 5991.4,
       "llm_call_records": [
         {
           "vendor": "阿里巴巴（通义千问）",
@@ -760,7 +685,7 @@
             "focus": "all",
             "reason_zh": "对B串口板进行完整分析并评估哪些能自动修复，执行可自动修复项的复验。"
           },
-          "latency_ms": 1723.6,
+          "latency_ms": 1761.3,
           "usage": {
             "prompt_eval_count": 348,
             "eval_count": 49
@@ -774,14 +699,24 @@
           "base_url": "http://127.0.0.1:11434",
           "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
           "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 4, \"by_rule\": {\"UNPOWERED_RAIL_BACKFEED\": 4}, \"by_severity\": {\"critical\": 4}, \"auto_fixable_findings\": 2, \"manual_advice_findings\": 2}, \"findings_brief\": [{\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}], \"fix_verification\": {\"target_auto_keys_before\": [[\"R3\", \"retarget_pullup\"]], \"target_auto_keys_after\": [], \"auto_key_elimination_rate\": 1.0, \"before_findings_total\": 4, \"after_findings_total\": 2, \"supply_connectivity\": {\"passed\": true, \"checks\": [{\"scenario\": \"BOTH_POWERED\", \"load_ic\": \"U1\", \"vdd_net\": \"VBUS_5V\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"BOTH_POWERED\", \"load_ic\": \"U3\", \"vdd_net\": \"+3V3\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"load_ic\": \"U1\", \"vdd_net\": \"VBUS_5V\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"load_ic\": \"U3\", \"vdd_net\": \"+3V3\", \"powered_before\": false, \"powered_after\": false, \"preserved\": true}]}}, \"manual_advice_count\": 2}",
-          "raw_response": "{\"总结\": \"在本次测试中，我们确定了4个已知的已自动修复并复验消除的问题，以及2个仍需人工加入电平转换/限流等方案的问题。这些问题主要集中在R3和U1的电平转换和限流方案上。在所有测试工况下，未检测到跨域倒灌，正常供电连通性正常。\"}",
+          "raw_response": "{\"发现\": [{\"发现\": \"在测试工况下，未检出跨域倒灌，正常供电连通性正常。\", \"发现时间\": \"2021-01-01\"}, {\"发现\": \"在测试工况下，未检出跨域倒灌，正常供电连通性正常。\", \"发现时间\": \"2021-01-01\"}], \"总结\": \"在测试工况下，未检出跨域倒灌，正常供电连通性正常。\"}",
           "parsed_json": {
-            "总结": "在本次测试中，我们确定了4个已知的已自动修复并复验消除的问题，以及2个仍需人工加入电平转换/限流等方案的问题。这些问题主要集中在R3和U1的电平转换和限流方案上。在所有测试工况下，未检测到跨域倒灌，正常供电连通性正常。"
+            "发现": [
+              {
+                "发现": "在测试工况下，未检出跨域倒灌，正常供电连通性正常。",
+                "发现时间": "2021-01-01"
+              },
+              {
+                "发现": "在测试工况下，未检出跨域倒灌，正常供电连通性正常。",
+                "发现时间": "2021-01-01"
+              }
+            ],
+            "总结": "在测试工况下，未检出跨域倒灌，正常供电连通性正常。"
           },
-          "latency_ms": 2996.4,
+          "latency_ms": 4162.5,
           "usage": {
             "prompt_eval_count": 865,
-            "eval_count": 86
+            "eval_count": 115
           },
           "model_version_fingerprint": "qwen2.5:0.5b",
           "error": ""

@@ -1,8 +1,8 @@
 {
   "verified": true,
   "pass_status": "full_pass",
-  "run_time": "2026-12-30T13:14:52",
-  "work_git_commit": "a72604ef5d7d52665bc4bea5e898b170b7eb589b",
+  "run_time": "2026-12-30T14:30:35",
+  "work_git_commit": "51fe4b7c45007eef851c6fa9f035723faac42831",
   "vendor": "月之暗面（Moonshot AI）",
   "model_name": "Kimi-K3.2-Flash",
   "model_version_fingerprint": "Kimi-K3.2-Flash (WorkBuddy host session)",
@@ -55,7 +55,7 @@
         "auto_key_elimination_rate": 1.0
       },
       "passed": true,
-      "wall_latency_ms": 56.5,
+      "wall_latency_ms": 52.4,
       "llm_call_records": [
         {
           "vendor": "月之暗面（Moonshot AI）",
@@ -124,7 +124,7 @@
         "auto_key_elimination_rate": null
       },
       "passed": true,
-      "wall_latency_ms": 36.8,
+      "wall_latency_ms": 33.6,
       "llm_call_records": [
         {
           "vendor": "月之暗面（Moonshot AI）",
@@ -193,7 +193,7 @@
         "auto_key_elimination_rate": null
       },
       "passed": true,
-      "wall_latency_ms": 42.9,
+      "wall_latency_ms": 43.6,
       "llm_call_records": [
         {
           "vendor": "月之暗面（Moonshot AI）",
@@ -262,7 +262,7 @@
         "auto_key_elimination_rate": null
       },
       "passed": true,
-      "wall_latency_ms": 42.9,
+      "wall_latency_ms": 46.7,
       "llm_call_records": [
         {
           "vendor": "月之暗面（Moonshot AI）",
@@ -331,7 +331,7 @@
         "auto_key_elimination_rate": 1.0
       },
       "passed": true,
-      "wall_latency_ms": 33.4,
+      "wall_latency_ms": 38.8,
       "llm_call_records": [
         {
           "vendor": "月之暗面（Moonshot AI）",

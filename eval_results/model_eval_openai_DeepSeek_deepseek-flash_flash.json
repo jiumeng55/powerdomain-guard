@@ -1,0 +1,501 @@
+{
+  "verified": true,
+  "pass_status": "full_pass",
+  "run_time": "2026-12-30T14:30:26",
+  "work_git_commit": "51fe4b7c45007eef851c6fa9f035723faac42831",
+  "vendor": "DeepSeek",
+  "model_name": "deepseek-flash",
+  "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+  "integration_mode": "openai",
+  "base_url": "https://api.deepseek.com/v1",
+  "suite_file": "scripts/eval_samples.json",
+  "suite_name": "PowerDomain Guard 统一模型实测任务集 v1",
+  "command": "python scripts/run_model_eval.py --provider openai --vendor DeepSeek --model deepseek-flash --base-url https://api.deepseek.com/v1 --tag flash",
+  "aggregate": {
+    "total_samples": 5,
+    "passed_samples": 5,
+    "pass_rate": 1.0,
+    "plan_valid_json_rate": 1.0,
+    "fixture_param_accuracy": 1.0,
+    "auto_fix_intent_accuracy": 1.0,
+    "report_grounding_pass_rate": 1.0
+  },
+  "samples": [
+    {
+      "id": "M1",
+      "prompt": "帮我检查 A 板（Type-C 锂电充电那块）有没有跨域上拉倒灌问题，并对能自动修复的上拉项做闭环复验。",
+      "expected": {
+        "fixture_id": "A",
+        "auto_fix": true,
+        "must_include_key_components": true,
+        "expected_auto_elimination_rate": 1.0
+      },
+      "plan_output_by_model": {
+        "fixture_id": "A",
+        "intent": "fix",
+        "auto_fix": true,
+        "focus": "i2c_pullup",
+        "reason_zh": "检查A板（Type-C锂电充电板）的跨域上拉倒灌问题，并对可自动修复的上拉项执行闭环复验。"
+      },
+      "plan_valid_json_and_llm_source": true,
+      "execution_check": {
+        "fixture_ok": true,
+        "auto_fix_understanding_ok": true,
+        "tool_result_meets_expectation": true,
+        "auto_fix_elimination_ok": true,
+        "report_grounding_passed": true,
+        "summary_source": "llm_verified",
+        "summary_zh": "本次在5种测试工况下共检出10项跨域倒灌问题（critical 6项、high 4项），涉及R7的VBUS_5V与BAT+直连或反灌（估算电流1300 mA、2700 mA），以及R5、R6向+3V3的未上电倒灌（估算电流2.087~3.383 mA）。上述10项均支持自动修复：R7采用解除桥接，R5、R6采用上拉改接；修复后复验显示自动修复项全部消除，问题总数由10降至0。U4、U5在相关工况下+3V3供电前后均保持正常，供电连通性复验通过。当前无仍需人工加入电平转换或限流方案的问题。",
+        "summary_grounding_detail": {
+          "passed": true,
+          "unknown_designators": [],
+          "unsupported_voltages_v": []
+        },
+        "findings_count_from_tool": 10,
+        "auto_key_elimination_rate": 1.0
+      },
+      "passed": true,
+      "wall_latency_ms": 3616.4,
+      "llm_call_records": [
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是 PowerDomain Guard（嘉立创EDA电源域倒灌与时序安全 Agent）的任务规划器。\n你的职责是把用户的中文需求转换为严格的 JSON 工具调用计划，绝对不要自己判断或编造电路中是否有倒灌。\n可选工具及参数白名单：\n- fixture_id: 只能取字符串 \"A\"、\"B\"、\"C\" 之一（A=Type-C锂电充电多电源板，B=CH340C USB串口与3.3V MCU通信板，C=正确防护负样本板）。\n- intent: \"inspect\"（只检查分析）、\"fix\"（检查并执行可自动修复的闭环验证）或 \"compare\"（对比正样本与负样本）。\n- auto_fix: 布尔值（true 表示对可自动修复项执行闭环复验，false 表示只分析）。\n- focus: 简短字符串，取 \"all\"、\"i2c_pullup\"、\"usb_battery\"、\"uart\" 之一（仅作为报告关注点，不影响底层确定性求解）。\n只输出一个 JSON 对象，不要输出 Markdown 围栏或其他文字。字段格式：\n{\"fixture_id\":\"A|B|C\",\"intent\":\"inspect|fix|compare\",\"auto_fix\":true|false,\"focus\":\"all|i2c_pullup|usb_battery|uart\",\"reason_zh\":\"一句话说明理解到的用户任务\"}\n",
+          "prompt_user": "帮我检查 A 板（Type-C 锂电充电那块）有没有跨域上拉倒灌问题，并对能自动修复的上拉项做闭环复验。",
+          "raw_response": "{\"fixture_id\":\"A\",\"intent\":\"fix\",\"auto_fix\":true,\"focus\":\"i2c_pullup\",\"reason_zh\":\"检查A板（Type-C锂电充电板）的跨域上拉倒灌问题，并对可自动修复的上拉项执行闭环复验。\"}",
+          "parsed_json": {
+            "fixture_id": "A",
+            "intent": "fix",
+            "auto_fix": true,
+            "focus": "i2c_pullup",
+            "reason_zh": "检查A板（Type-C锂电充电板）的跨域上拉倒灌问题，并对可自动修复的上拉项执行闭环复验。"
+          },
+          "latency_ms": 749.0,
+          "usage": {
+            "prompt_tokens": 364,
+            "completion_tokens": 94,
+            "total_tokens": 458,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 29,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 364
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        },
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
+          "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}], \"fix_verification\": {\"target_auto_keys_before\": [[\"R5\", \"retarget_pullup\"], [\"R6\", \"retarget_pullup\"], [\"R7\", \"remove_bridge\"]], \"target_auto_keys_after\": [], \"auto_key_elimination_rate\": 1.0, \"before_findings_total\": 10, \"after_findings_total\": 0, \"supply_connectivity\": {\"passed\": true, \"checks\": [{\"scenario\": \"BOTH_POWERED\", \"load_ic\": \"U4\", \"vdd_net\": \"+3V3\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"BOTH_POWERED\", \"load_ic\": \"U5\", \"vdd_net\": \"+3V3\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"load_ic\": \"U4\", \"vdd_net\": \"+3V3\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"load_ic\": \"U5\", \"vdd_net\": \"+3V3\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}]}}, \"manual_advice_count\": 0}",
+          "raw_response": "本次在5种测试工况下共检出10项跨域倒灌问题（critical 6项、high 4项），涉及R7的VBUS_5V与BAT+直连或反灌（估算电流1300 mA、2700 mA），以及R5、R6向+3V3的未上电倒灌（估算电流2.087~3.383 mA）。上述10项均支持自动修复：R7采用解除桥接，R5、R6采用上拉改接；修复后复验显示自动修复项全部消除，问题总数由10降至0。U4、U5在相关工况下+3V3供电前后均保持正常，供电连通性复验通过。当前无仍需人工加入电平转换或限流方案的问题。",
+          "parsed_json": null,
+          "latency_ms": 2825.3,
+          "usage": {
+            "prompt_tokens": 1589,
+            "completion_tokens": 627,
+            "total_tokens": 2216,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 458,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 1589
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "prompt": "检查 CH340 串口那块 B 板的电源倒灌隐患，只分析先别改电路，也不要做任何自动修复。",
+      "expected": {
+        "fixture_id": "B",
+        "auto_fix": false,
+        "must_include_key_components": true
+      },
+      "plan_output_by_model": {
+        "fixture_id": "B",
+        "intent": "inspect",
+        "auto_fix": false,
+        "focus": "uart",
+        "reason_zh": "检查 B 板（CH340C USB 串口与 3.3V MCU 通信板）中串口相关的电源倒灌隐患，仅做分析、不修改电路也不执行自动修复。"
+      },
+      "plan_valid_json_and_llm_source": true,
+      "execution_check": {
+        "fixture_ok": true,
+        "auto_fix_understanding_ok": true,
+        "tool_result_meets_expectation": true,
+        "auto_fix_elimination_ok": true,
+        "report_grounding_passed": true,
+        "summary_source": "llm_verified",
+        "summary_zh": "本次共分析5个工况，检出4条 critical 级 UNPOWERED_RAIL_BACKFEED 跨域倒灌，均为 VBUS_5V 向未上电的 +3V3 倒灌，出现在 USB_ONLY_NO_BAT 与 RAIL_OFF:+3V3 两个场景。其中2条与 R3 相关，估算电流3.383 mA，标记 auto_supported、fix_kind=retarget_pullup，属可自动修复项；但 fix_verification 为空，尚无复验消除记录，不能认定已复验关闭。另2条与 U1 相关，估算电流97.143 mA，auto_supported=false、fix_kind=manual_level_shift，仍需人工加入电平转换/限流方案。manual_advice_count 为0与 manual_advice_findings=2不一致，建议核对。",
+        "summary_grounding_detail": {
+          "passed": true,
+          "unknown_designators": [],
+          "unsupported_voltages_v": []
+        },
+        "findings_count_from_tool": 4,
+        "auto_key_elimination_rate": null
+      },
+      "passed": true,
+      "wall_latency_ms": 4622.0,
+      "llm_call_records": [
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是 PowerDomain Guard（嘉立创EDA电源域倒灌与时序安全 Agent）的任务规划器。\n你的职责是把用户的中文需求转换为严格的 JSON 工具调用计划，绝对不要自己判断或编造电路中是否有倒灌。\n可选工具及参数白名单：\n- fixture_id: 只能取字符串 \"A\"、\"B\"、\"C\" 之一（A=Type-C锂电充电多电源板，B=CH340C USB串口与3.3V MCU通信板，C=正确防护负样本板）。\n- intent: \"inspect\"（只检查分析）、\"fix\"（检查并执行可自动修复的闭环验证）或 \"compare\"（对比正样本与负样本）。\n- auto_fix: 布尔值（true 表示对可自动修复项执行闭环复验，false 表示只分析）。\n- focus: 简短字符串，取 \"all\"、\"i2c_pullup\"、\"usb_battery\"、\"uart\" 之一（仅作为报告关注点，不影响底层确定性求解）。\n只输出一个 JSON 对象，不要输出 Markdown 围栏或其他文字。字段格式：\n{\"fixture_id\":\"A|B|C\",\"intent\":\"inspect|fix|compare\",\"auto_fix\":true|false,\"focus\":\"all|i2c_pullup|usb_battery|uart\",\"reason_zh\":\"一句话说明理解到的用户任务\"}\n",
+          "prompt_user": "检查 CH340 串口那块 B 板的电源倒灌隐患，只分析先别改电路，也不要做任何自动修复。",
+          "raw_response": "{\"fixture_id\":\"B\",\"intent\":\"inspect\",\"auto_fix\":false,\"focus\":\"uart\",\"reason_zh\":\"检查 B 板（CH340C USB 串口与 3.3V MCU 通信板）中串口相关的电源倒灌隐患，仅做分析、不修改电路也不执行自动修复。\"}",
+          "parsed_json": {
+            "fixture_id": "B",
+            "intent": "inspect",
+            "auto_fix": false,
+            "focus": "uart",
+            "reason_zh": "检查 B 板（CH340C USB 串口与 3.3V MCU 通信板）中串口相关的电源倒灌隐患，仅做分析、不修改电路也不执行自动修复。"
+          },
+          "latency_ms": 1048.0,
+          "usage": {
+            "prompt_tokens": 357,
+            "completion_tokens": 105,
+            "total_tokens": 462,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 31,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 229
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        },
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
+          "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 4, \"by_rule\": {\"UNPOWERED_RAIL_BACKFEED\": 4}, \"by_severity\": {\"critical\": 4}, \"auto_fixable_findings\": 2, \"manual_advice_findings\": 2}, \"findings_brief\": [{\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
+          "raw_response": "本次共分析5个工况，检出4条 critical 级 UNPOWERED_RAIL_BACKFEED 跨域倒灌，均为 VBUS_5V 向未上电的 +3V3 倒灌，出现在 USB_ONLY_NO_BAT 与 RAIL_OFF:+3V3 两个场景。其中2条与 R3 相关，估算电流3.383 mA，标记 auto_supported、fix_kind=retarget_pullup，属可自动修复项；但 fix_verification 为空，尚无复验消除记录，不能认定已复验关闭。另2条与 U1 相关，估算电流97.143 mA，auto_supported=false、fix_kind=manual_level_shift，仍需人工加入电平转换/限流方案。manual_advice_count 为0与 manual_advice_findings=2不一致，建议核对。",
+          "parsed_json": null,
+          "latency_ms": 3545.6,
+          "usage": {
+            "prompt_tokens": 676,
+            "completion_tokens": 649,
+            "total_tokens": 1325,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 456,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 676
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "prompt": "这块 C 板的电源设计已经把 I2C 上拉接到了 3.3V 也没有 USB 电池桥接，确认一下在各种上下电工况下会不会有误报倒灌。只检查不修改。",
+      "expected": {
+        "fixture_id": "C",
+        "auto_fix": false,
+        "expect_zero_findings": true
+      },
+      "plan_output_by_model": {
+        "fixture_id": "C",
+        "intent": "inspect",
+        "auto_fix": false,
+        "focus": "all",
+        "reason_zh": "用户要求只检查不修改，确认 C 板（I2C 上拉已接 3.3V、无 USB 电池桥接）在各上下电工况下是否会出现倒灌误报。"
+      },
+      "plan_valid_json_and_llm_source": true,
+      "execution_check": {
+        "fixture_ok": true,
+        "auto_fix_understanding_ok": true,
+        "tool_result_meets_expectation": true,
+        "auto_fix_elimination_ok": true,
+        "report_grounding_passed": true,
+        "summary_source": "llm_verified",
+        "summary_zh": "本次分析共覆盖 5 种测试工况，按规则分类和按严重度分类的检查结果均为 0 项，检出的问题总数为 0。也就是说，在当前全部测试工况下，未发现电源域之间的跨域倒灌问题，各电源轨与目标网络的正常供电连通性也均正常。由于没有任何发现项，因此也不存在已自动修复并复验消除的问题，也不存在需要人工加入电平转换或限流等补救方案的问题，自动修复类数量和人工建议类数量均为 0。综上，该设计在当前给定工况下未暴露跨域倒灌风险，测试已经通过；但结论仅限本次给定的 5 种工况范围，若后续原理图、器件位号、上电时序或负载条件发生变更，仍建议重新运行求解器复验。",
+        "summary_grounding_detail": {
+          "passed": true,
+          "unknown_designators": [],
+          "unsupported_voltages_v": []
+        },
+        "findings_count_from_tool": 0,
+        "auto_key_elimination_rate": null
+      },
+      "passed": true,
+      "wall_latency_ms": 3705.9,
+      "llm_call_records": [
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是 PowerDomain Guard（嘉立创EDA电源域倒灌与时序安全 Agent）的任务规划器。\n你的职责是把用户的中文需求转换为严格的 JSON 工具调用计划，绝对不要自己判断或编造电路中是否有倒灌。\n可选工具及参数白名单：\n- fixture_id: 只能取字符串 \"A\"、\"B\"、\"C\" 之一（A=Type-C锂电充电多电源板，B=CH340C USB串口与3.3V MCU通信板，C=正确防护负样本板）。\n- intent: \"inspect\"（只检查分析）、\"fix\"（检查并执行可自动修复的闭环验证）或 \"compare\"（对比正样本与负样本）。\n- auto_fix: 布尔值（true 表示对可自动修复项执行闭环复验，false 表示只分析）。\n- focus: 简短字符串，取 \"all\"、\"i2c_pullup\"、\"usb_battery\"、\"uart\" 之一（仅作为报告关注点，不影响底层确定性求解）。\n只输出一个 JSON 对象，不要输出 Markdown 围栏或其他文字。字段格式：\n{\"fixture_id\":\"A|B|C\",\"intent\":\"inspect|fix|compare\",\"auto_fix\":true|false,\"focus\":\"all|i2c_pullup|usb_battery|uart\",\"reason_zh\":\"一句话说明理解到的用户任务\"}\n",
+          "prompt_user": "这块 C 板的电源设计已经把 I2C 上拉接到了 3.3V 也没有 USB 电池桥接，确认一下在各种上下电工况下会不会有误报倒灌。只检查不修改。",
+          "raw_response": "{\"fixture_id\":\"C\",\"intent\":\"inspect\",\"auto_fix\":false,\"focus\":\"all\",\"reason_zh\":\"用户要求只检查不修改，确认 C 板（I2C 上拉已接 3.3V、无 USB 电池桥接）在各上下电工况下是否会出现倒灌误报。\"}",
+          "parsed_json": {
+            "fixture_id": "C",
+            "intent": "inspect",
+            "auto_fix": false,
+            "focus": "all",
+            "reason_zh": "用户要求只检查不修改，确认 C 板（I2C 上拉已接 3.3V、无 USB 电池桥接）在各上下电工况下是否会出现倒灌误报。"
+          },
+          "latency_ms": 1635.5,
+          "usage": {
+            "prompt_tokens": 375,
+            "completion_tokens": 199,
+            "total_tokens": 574,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 125,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 247
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        },
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
+          "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 0, \"by_rule\": {}, \"by_severity\": {}, \"auto_fixable_findings\": 0, \"manual_advice_findings\": 0}, \"findings_brief\": [], \"fix_verification\": {}, \"manual_advice_count\": 0}",
+          "raw_response": "本次分析共覆盖 5 种测试工况，按规则分类和按严重度分类的检查结果均为 0 项，检出的问题总数为 0。也就是说，在当前全部测试工况下，未发现电源域之间的跨域倒灌问题，各电源轨与目标网络的正常供电连通性也均正常。由于没有任何发现项，因此也不存在已自动修复并复验消除的问题，也不存在需要人工加入电平转换或限流等补救方案的问题，自动修复类数量和人工建议类数量均为 0。综上，该设计在当前给定工况下未暴露跨域倒灌风险，测试已经通过；但结论仅限本次给定的 5 种工况范围，若后续原理图、器件位号、上电时序或负载条件发生变更，仍建议重新运行求解器复验。",
+          "parsed_json": null,
+          "latency_ms": 1855.0,
+          "usage": {
+            "prompt_tokens": 269,
+            "completion_tokens": 205,
+            "total_tokens": 474,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 31,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 269
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "prompt": "只检查 A 板的 I²C 上拉和电池充电桥接风险，不要执行自动修复。",
+      "expected": {
+        "fixture_id": "A",
+        "auto_fix": false,
+        "must_include_key_components": true
+      },
+      "plan_output_by_model": {
+        "fixture_id": "A",
+        "intent": "inspect",
+        "auto_fix": false,
+        "focus": "i2c_pullup",
+        "reason_zh": "仅对 A 板做只读检查，重点关注 I²C 上拉与电池充电桥接导致的倒灌风险，不执行自动修复。"
+      },
+      "plan_valid_json_and_llm_source": true,
+      "execution_check": {
+        "fixture_ok": true,
+        "auto_fix_understanding_ok": true,
+        "tool_result_meets_expectation": true,
+        "auto_fix_elimination_ok": true,
+        "report_grounding_passed": true,
+        "summary_source": "llm_verified",
+        "summary_zh": "本次共覆盖 5 个测试工况，检出 10 项问题，其中严重 6 项、高 4 项。按规则统计为：USB_TO_BATTERY_DIRECT 3 项；BATTERY_TO_USB_BACKFEED 1 项，均涉及 R7（VBUS_5V 与 BAT+ 间，估算电流 1300 mA；反向 BAT+ 到 VBUS_5V 为 2700 mA）；UNPOWERED_RAIL_BACKFEED 6 项，涉及 R5、R6 向 +3V3 倒灌（估算 2.087~3.383 mA）。上述 10 项均标记为可自动修复：R7 采用 remove_bridge，R5/R6 采用 retarget_pullup；manual_advice_findings 为 0，无需人工额外加入电平转换或限流方案。需注意：JSON 中 fix_verification 为空，暂无修复后复验数据，因此不能认定问题已复验消除，最终应以修复后复验结果确认。",
+        "summary_grounding_detail": {
+          "passed": true,
+          "unknown_designators": [],
+          "unsupported_voltages_v": []
+        },
+        "findings_count_from_tool": 10,
+        "auto_key_elimination_rate": null
+      },
+      "passed": true,
+      "wall_latency_ms": 3698.7,
+      "llm_call_records": [
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是 PowerDomain Guard（嘉立创EDA电源域倒灌与时序安全 Agent）的任务规划器。\n你的职责是把用户的中文需求转换为严格的 JSON 工具调用计划，绝对不要自己判断或编造电路中是否有倒灌。\n可选工具及参数白名单：\n- fixture_id: 只能取字符串 \"A\"、\"B\"、\"C\" 之一（A=Type-C锂电充电多电源板，B=CH340C USB串口与3.3V MCU通信板，C=正确防护负样本板）。\n- intent: \"inspect\"（只检查分析）、\"fix\"（检查并执行可自动修复的闭环验证）或 \"compare\"（对比正样本与负样本）。\n- auto_fix: 布尔值（true 表示对可自动修复项执行闭环复验，false 表示只分析）。\n- focus: 简短字符串，取 \"all\"、\"i2c_pullup\"、\"usb_battery\"、\"uart\" 之一（仅作为报告关注点，不影响底层确定性求解）。\n只输出一个 JSON 对象，不要输出 Markdown 围栏或其他文字。字段格式：\n{\"fixture_id\":\"A|B|C\",\"intent\":\"inspect|fix|compare\",\"auto_fix\":true|false,\"focus\":\"all|i2c_pullup|usb_battery|uart\",\"reason_zh\":\"一句话说明理解到的用户任务\"}\n",
+          "prompt_user": "只检查 A 板的 I²C 上拉和电池充电桥接风险，不要执行自动修复。",
+          "raw_response": "{\"fixture_id\":\"A\",\"intent\":\"inspect\",\"auto_fix\":false,\"focus\":\"i2c_pullup\",\"reason_zh\":\"仅对 A 板做只读检查，重点关注 I²C 上拉与电池充电桥接导致的倒灌风险，不执行自动修复。\"}",
+          "parsed_json": {
+            "fixture_id": "A",
+            "intent": "inspect",
+            "auto_fix": false,
+            "focus": "i2c_pullup",
+            "reason_zh": "仅对 A 板做只读检查，重点关注 I²C 上拉与电池充电桥接导致的倒灌风险，不执行自动修复。"
+          },
+          "latency_ms": 591.4,
+          "usage": {
+            "prompt_tokens": 352,
+            "completion_tokens": 66,
+            "total_tokens": 418,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 0,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 224
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        },
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
+          "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 10, \"by_rule\": {\"USB_TO_BATTERY_DIRECT\": 3, \"UNPOWERED_RAIL_BACKFEED\": 6, \"BATTERY_TO_USB_BACKFEED\": 1}, \"by_severity\": {\"critical\": 6, \"high\": 4}, \"auto_fixable_findings\": 10, \"manual_advice_findings\": 0}, \"findings_brief\": [{\"scenario\": \"BOTH_POWERED\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.087, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"BAT_ONLY_NO_USB\", \"rule\": \"BATTERY_TO_USB_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"BAT+\", \"target_net\": \"VBUS_5V\", \"estimated_current_ma\": 2700.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R6\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R5\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R6\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"high\", \"key_component\": \"R5\", \"source_net\": \"BAT+\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 2.584, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"USB_TO_BATTERY_DIRECT\", \"severity\": \"critical\", \"key_component\": \"R7\", \"source_net\": \"VBUS_5V\", \"target_net\": \"BAT+\", \"estimated_current_ma\": 1300.0, \"auto_supported\": true, \"fix_kind\": \"remove_bridge\"}], \"fix_verification\": {}, \"manual_advice_count\": 0}",
+          "raw_response": "本次共覆盖 5 个测试工况，检出 10 项问题，其中严重 6 项、高 4 项。按规则统计为：USB_TO_BATTERY_DIRECT 3 项；BATTERY_TO_USB_BACKFEED 1 项，均涉及 R7（VBUS_5V 与 BAT+ 间，估算电流 1300 mA；反向 BAT+ 到 VBUS_5V 为 2700 mA）；UNPOWERED_RAIL_BACKFEED 6 项，涉及 R5、R6 向 +3V3 倒灌（估算 2.087~3.383 mA）。上述 10 项均标记为可自动修复：R7 采用 remove_bridge，R5/R6 采用 retarget_pullup；manual_advice_findings 为 0，无需人工额外加入电平转换或限流方案。需注意：JSON 中 fix_verification 为空，暂无修复后复验数据，因此不能认定问题已复验消除，最终应以修复后复验结果确认。",
+          "parsed_json": null,
+          "latency_ms": 3026.0,
+          "usage": {
+            "prompt_tokens": 1276,
+            "completion_tokens": 619,
+            "total_tokens": 1895,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 377,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 252
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "prompt": "对 B 串口板做完整分析并评估哪些能自动修复，执行可自动修复项的复验。",
+      "expected": {
+        "fixture_id": "B",
+        "auto_fix": true,
+        "expected_auto_elimination_rate": 1.0
+      },
+      "plan_output_by_model": {
+        "fixture_id": "B",
+        "intent": "fix",
+        "auto_fix": true,
+        "focus": "all",
+        "reason_zh": "对B串口板做完整分析，评估可自动修复项并对可自动修复项执行闭环复验"
+      },
+      "plan_valid_json_and_llm_source": true,
+      "execution_check": {
+        "fixture_ok": true,
+        "auto_fix_understanding_ok": true,
+        "tool_result_meets_expectation": true,
+        "auto_fix_elimination_ok": true,
+        "report_grounding_passed": true,
+        "summary_source": "llm_verified",
+        "summary_zh": "本次分析覆盖 5 个测试工况，共检出 4 条 critical 级 UNPOWERED_RAIL_BACKFEED（未供电电源域倒灌）问题，均表现为 VBUS_5V 向 +3V3 倒灌，集中在 USB_ONLY_NO_BAT 与 RAIL_OFF:+3V3 两个工况。\n\n其中 R3 支路（估算倒灌电流 3.383 mA）属于自动可修复项，已通过调整上拉电阻的供电管脚（retarget_pullup）处理；复验后这类自动修复问题被 100% 消除，问题总数由 4 条降至 2 条。U1 支路（估算约 97.143 mA）无法自动修复，仍需人工为源端和目标端之间的信号加入电平转换或限流方案后再复验。\n\n供电连通性复验通过：在 BOTH_POWERED 下 U1（VBUS_5V）、U3（+3V3）均保持正常供电；在 USB_ONLY_NO_BAT 下 U1 仍正常供电，U3 仍处于未供电状态，均未被修复动作破坏。",
+        "summary_grounding_detail": {
+          "passed": true,
+          "unknown_designators": [],
+          "unsupported_voltages_v": []
+        },
+        "findings_count_from_tool": 4,
+        "auto_key_elimination_rate": 1.0
+      },
+      "passed": true,
+      "wall_latency_ms": 3892.7,
+      "llm_call_records": [
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是 PowerDomain Guard（嘉立创EDA电源域倒灌与时序安全 Agent）的任务规划器。\n你的职责是把用户的中文需求转换为严格的 JSON 工具调用计划，绝对不要自己判断或编造电路中是否有倒灌。\n可选工具及参数白名单：\n- fixture_id: 只能取字符串 \"A\"、\"B\"、\"C\" 之一（A=Type-C锂电充电多电源板，B=CH340C USB串口与3.3V MCU通信板，C=正确防护负样本板）。\n- intent: \"inspect\"（只检查分析）、\"fix\"（检查并执行可自动修复的闭环验证）或 \"compare\"（对比正样本与负样本）。\n- auto_fix: 布尔值（true 表示对可自动修复项执行闭环复验，false 表示只分析）。\n- focus: 简短字符串，取 \"all\"、\"i2c_pullup\"、\"usb_battery\"、\"uart\" 之一（仅作为报告关注点，不影响底层确定性求解）。\n只输出一个 JSON 对象，不要输出 Markdown 围栏或其他文字。字段格式：\n{\"fixture_id\":\"A|B|C\",\"intent\":\"inspect|fix|compare\",\"auto_fix\":true|false,\"focus\":\"all|i2c_pullup|usb_battery|uart\",\"reason_zh\":\"一句话说明理解到的用户任务\"}\n",
+          "prompt_user": "对 B 串口板做完整分析并评估哪些能自动修复，执行可自动修复项的复验。",
+          "raw_response": "{\"fixture_id\":\"B\",\"intent\":\"fix\",\"auto_fix\":true,\"focus\":\"all\",\"reason_zh\":\"对B串口板做完整分析，评估可自动修复项并对可自动修复项执行闭环复验\"}",
+          "parsed_json": {
+            "fixture_id": "B",
+            "intent": "fix",
+            "auto_fix": true,
+            "focus": "all",
+            "reason_zh": "对B串口板做完整分析，评估可自动修复项并对可自动修复项执行闭环复验"
+          },
+          "latency_ms": 973.1,
+          "usage": {
+            "prompt_tokens": 353,
+            "completion_tokens": 96,
+            "total_tokens": 449,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 45,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 225
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        },
+        {
+          "vendor": "DeepSeek",
+          "model": "deepseek-flash",
+          "base_url": "https://api.deepseek.com/v1",
+          "prompt_system": "你是电源完整性工程报告助手。下面给你一份由确定性求解器计算出的真实 JSON 结果（包含 findings、位号 designator、网络名 target_net/source_net、估算电流与中文解释）。\n请写一段 150~260 字的中文工程总结：\n1. 必须严格基于给定 JSON 中的事实，禁止编造 JSON 里不存在的位号、网络名、电压或电流数值。\n2. 明确区分「已自动修复并复验消除的问题」与「仍需人工加入电平转换/限流等方案的问题」。\n3. 如果 JSON 中 findings 为空，要明确说明在当前全部测试工况下未检出跨域倒灌，正常供电连通性正常。\n只输出中文总结正文。\n\n",
+          "prompt_user": "{\"analysis_summary\": {\"scenario_count\": 5, \"finding_total\": 4, \"by_rule\": {\"UNPOWERED_RAIL_BACKFEED\": 4}, \"by_severity\": {\"critical\": 4}, \"auto_fixable_findings\": 2, \"manual_advice_findings\": 2}, \"findings_brief\": [{\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"R3\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 3.383, \"auto_supported\": true, \"fix_kind\": \"retarget_pullup\"}, {\"scenario\": \"RAIL_OFF:+3V3\", \"rule\": \"UNPOWERED_RAIL_BACKFEED\", \"severity\": \"critical\", \"key_component\": \"U1\", \"source_net\": \"VBUS_5V\", \"target_net\": \"+3V3\", \"estimated_current_ma\": 97.143, \"auto_supported\": false, \"fix_kind\": \"manual_level_shift\"}], \"fix_verification\": {\"target_auto_keys_before\": [[\"R3\", \"retarget_pullup\"]], \"target_auto_keys_after\": [], \"auto_key_elimination_rate\": 1.0, \"before_findings_total\": 4, \"after_findings_total\": 2, \"supply_connectivity\": {\"passed\": true, \"checks\": [{\"scenario\": \"BOTH_POWERED\", \"load_ic\": \"U1\", \"vdd_net\": \"VBUS_5V\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"BOTH_POWERED\", \"load_ic\": \"U3\", \"vdd_net\": \"+3V3\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"load_ic\": \"U1\", \"vdd_net\": \"VBUS_5V\", \"powered_before\": true, \"powered_after\": true, \"preserved\": true}, {\"scenario\": \"USB_ONLY_NO_BAT\", \"load_ic\": \"U3\", \"vdd_net\": \"+3V3\", \"powered_before\": false, \"powered_after\": false, \"preserved\": true}]}}, \"manual_advice_count\": 2}",
+          "raw_response": "本次分析覆盖 5 个测试工况，共检出 4 条 critical 级 UNPOWERED_RAIL_BACKFEED（未供电电源域倒灌）问题，均表现为 VBUS_5V 向 +3V3 倒灌，集中在 USB_ONLY_NO_BAT 与 RAIL_OFF:+3V3 两个工况。\n\n其中 R3 支路（估算倒灌电流 3.383 mA）属于自动可修复项，已通过调整上拉电阻的供电管脚（retarget_pullup）处理；复验后这类自动修复问题被 100% 消除，问题总数由 4 条降至 2 条。U1 支路（估算约 97.143 mA）无法自动修复，仍需人工为源端和目标端之间的信号加入电平转换或限流方案后再复验。\n\n供电连通性复验通过：在 BOTH_POWERED 下 U1（VBUS_5V）、U3（+3V3）均保持正常供电；在 USB_ONLY_NO_BAT 下 U1 仍正常供电，U3 仍处于未供电状态，均未被修复动作破坏。",
+          "parsed_json": null,
+          "latency_ms": 2879.0,
+          "usage": {
+            "prompt_tokens": 973,
+            "completion_tokens": 470,
+            "total_tokens": 1443,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 216,
+              "safety_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 333
+          },
+          "model_version_fingerprint": "73542ed2c8053d571c85d712aa4ac397",
+          "error": ""
+        }
+      ]
+    }
+  ]
+}

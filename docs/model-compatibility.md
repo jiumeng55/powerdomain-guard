@@ -15,7 +15,7 @@
 
 按赛事「模型接入与兼容性」第 03 条要求，**同一作品版本、同一组测试样例、同一判分器**验证不同厂商：
 
-- **统一代码版本（Git Commit）**：`a72604ef5d7d52665bc4bea5e898b170b7eb589b`（三份模型评测 JSON 内的 `work_git_commit` 字段均为此值）。
+- **统一代码版本（Git Commit）**：`51fe4b7c45007eef851c6fa9f035723faac42831`（仓库 `eval_results/model_eval_*.json` 五份模型评测记录内的 `work_git_commit` 字段均字面相等，已脚本核验）。
 - **统一测试集文件**：`scripts/eval_samples.json`（`PowerDomain Guard 统一模型实测任务集 v1`，含 M1～M5 共 5 个中文自然语言任务卡，覆盖参数提取、负向“只检查别改板”约束理解、零误报负样本确认、桥接定位与部分自动修复评估）。
 - **统一判分标准**（在 `scripts/run_model_eval.py` 中实现）：
   - `fixture_ok`：模型给出的目标工程编号与任务预期一致；
@@ -29,17 +29,21 @@
 
 | 厂商 | 模型名称及版本标识 | 接入方式 | 同一 Commit | 样例通过率 | 报告防幻觉通过率 | 参数准确率（fixture / auto_fix） | 是否 full_pass | 证据文件 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 月之暗面（Moonshot AI） | `Kimi-K3.2-Flash`（WorkBuddy 宿主会话） | WorkBuddy Agent 宿主（replay 全流程核验） | `a72604ef` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_replay_月之暗面_Moonshot-AI_Kimi-K3.2-Flash_host.json` |
-| 阿里巴巴（通义千问） | `qwen2.5:0.5b`（Ollama 本地模型，API 返回 model `qwen2.5:0.5b`） | Ollama 本地 HTTP API（真实推理，`format: json`） | `a72604ef` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_ollama-native_阿里巴巴_通义千问_qwen2.5_0.5b.json` |
-| Google | `gemma3:1b`（Ollama 本地模型，806MB GGUF 权重，SHA256 校验） | Ollama 本地 HTTP API（真实推理，`format: json`） | `a72604ef` | **3/5（60%）** | 5/5（100%） | 80% / 80% | ⚠️ 否（partial_pass） | `eval_results/model_eval_ollama-native_Google_gemma3_1b.json` |
+| DeepSeek（深度求索） | `deepseek-v4-pro`（`system_fingerprint`: `d400d062347a13495558bb956f2a0a0c`） | DeepSeek 官方 OpenAI 兼容 HTTPS API 实调 | `51fe4b7c` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_openai_DeepSeek_deepseek-v4-pro_pro.json` |
+| DeepSeek（深度求索） | `deepseek-flash`（`system_fingerprint`: `73542ed2c8053d571c85d712aa4ac397`） | DeepSeek 官方 OpenAI 兼容 HTTPS API 实调 | `51fe4b7c` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是（同厂商第 2 个型号，只计 1 家） | `eval_results/model_eval_openai_DeepSeek_deepseek-flash_flash.json` |
+| 月之暗面（Moonshot AI） | `Kimi-K3.2-Flash`（WorkBuddy 宿主会话） | WorkBuddy Agent 宿主（replay 全流程核验） | `51fe4b7c` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_replay_月之暗面_Moonshot-AI_Kimi-K3.2-Flash_host.json` |
+| 阿里巴巴（通义千问） | `qwen2.5:0.5b`（Ollama 本地模型，API 返回 model `qwen2.5:0.5b`） | Ollama 本地 HTTP API（真实推理，`format: json`） | `51fe4b7c` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_ollama-native_阿里巴巴_通义千问_qwen2.5_0.5b.json` |
+| Google | `gemma3:1b`（Ollama 本地模型，806MB GGUF 权重，SHA256 校验） | Ollama 本地 HTTP API（真实推理，`format: json`） | `51fe4b7c` | **3/5（60%）** | 5/5（100%） | 80% / 80% | ⚠️ 否（partial_pass） | `eval_results/model_eval_ollama-native_Google_gemma3_1b.json` |
 
 > 说明：
-> - 报名表「计划接入的全球模型厂商」填写的是 `DeepSeek` 与 `月之暗面（Moonshot AI）`。其中 **月之暗面已实测通过（full_pass）**；**DeepSeek 的 OpenAI 兼容 API 适配代码已内置**，但本机当前环境未配置 DeepSeek 官方 API Key，我们**没有虚构 DeepSeek 调用记录**，如实标注为「适配就绪、待 API Key 实测」。按规则「只统计实测通过的厂商，以提交作品时的验证记录为准」，当前可确证的 full_pass 实测厂商为 **2 家**（月之暗面、阿里巴巴通义千问），Google Gemma 作为额外真实运行的兼容数据保留（不计入全通过厂商数）。
-> - 统计口径仅为 `full_pass` 实测厂商数，不以模型数量充数（同一厂商多个模型只计 1 次，本表三家分属三家不同厂商）。
+> - **报名表「计划接入的全球模型厂商」填写的是 `DeepSeek` 与 `月之暗面（Moonshot AI）`——这两家计划厂商现已全部实测 `full_pass` 通过！**
+> - 按规则「只统计实测通过的厂商，同一厂商多个模型只计 1 次」，当前全通过（`full_pass`）实测厂商共 **3 家**：**DeepSeek、月之暗面（Moonshot AI）、阿里巴巴（通义千问）**。Google Gemma 的 `partial_pass` 作为额外真实兼容数据如实保留，不计入全通过厂商数、也不隐瞒失败样例。
+> - DeepSeek 平台型号实测备注：调用 `GET https://api.deepseek.com/models` 返回可用型号为 `deepseek-flash` 与 `deepseek-v4-pro`；传入旧别名 `deepseek-chat` 时接口返回的实际 `model` 字段为 `deepseek-flash`。因此本仓库直接以具体型号 `deepseek-v4-pro` 与 `deepseek-flash` 实测，并完整记录每次响应的 `system_fingerprint`、token `usage` 与 `latency_ms`（`deepseek-v4-pro` 旗舰推理平均单次调用约 16.7s、5 题总耗时约 167s；`deepseek-flash` 平均单次约 1.9s、5 题总耗时约 19.5s）。
+> - 密钥安全：DeepSeek 实测通过环境变量 `LLM_API_KEY` 传入，不写入代码、命令行参数或 JSON 记录；全部提交前已用脚本校验 `eval_results/*.json` 中不包含任何 `sk-` 密钥明文。
 
 ## 4. 实测发现与分析（真实负面数据的价值）
 
-1. **Kimi-K3.2-Flash 与 Qwen2.5-0.5B 均全部通过**：说明任务参数空间收敛到白名单枚举后，小参数模型也可以稳定输出合法 JSON；其中 `qwen2.5:0.5b` 通过 Ollama 原生 `format: json` 与 `temperature=0` 调用，在 M2/M3 的“只检查别修改”约束上也全部理解正确。
+1. **DeepSeek 两型号、Kimi-K3.2-Flash 与 Qwen2.5-0.5B 均全部通过**：说明任务参数空间收敛到白名单枚举后，不仅能稳定输出合法 JSON，在 M2/M3 的“只检查别修改”约束上也能正确理解；DeepSeek 未开启强约束 `response_format` 仅靠前缀提示与解析器也做到 `plan_valid_json_rate=100%`，而本地小参数模型 `qwen2.5:0.5b` 借助 Ollama 原生 `format: json` 同样全部通过。
 2. **Google Gemma3-1B 出现 2 处典型意图解析偏差**（原始 JSON 原封不动保存在证据文件中）：
    - M2 中用户提到「CH340 串口那块 B 板」，模型把 `fixture_id` 识别错（`fixture_param_accuracy` 降至 80%）；
    - M3 中用户明确说「只检查不修改」，模型仍输出了 `auto_fix=true`（`auto_fix_intent_accuracy` 降至 80%）。
@@ -66,15 +70,20 @@ python scripts/run_model_eval.py --provider replay --vendor "月之暗面（Moon
 
 预期结果：回放脚本将模型原文本送入生产 `run_task`，5 个样例 `passed=True`，退出码 0。仓库内 `workbuddy_host_kimi_raw_outputs.json` 完整保存了本次 Kimi 模型的 `plan_text` 与 `summary_text` 原文以及来源说明 `provenance_note`。
 
-### C. 扩展测试 DeepSeek / OpenAI / Moonshot API（用户提供 API Key 时）
+### C. DeepSeek 官方 API（本次已实测通过的命令）
 
 ```bash
-# 示例：DeepSeek（把 DEEPSEEK_API_KEY 换成你自己的环境变量名可用 --api-key-env 指定）
+# 密钥只通过环境变量传入（Windows PowerShell 用 $env:LLM_API_KEY="sk-..."）
 export LLM_API_KEY="sk-你的真实Key"
-python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-chat --base-url https://api.deepseek.com/v1
+
+# 主型号 deepseek-v4-pro（本作品实测 5/5 full_pass，耗时约 167s）
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-v4-pro --base-url https://api.deepseek.com/v1 --tag pro
+
+# 快速型号 deepseek-flash（本作品实测 5/5 full_pass，耗时约 20s）
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-flash --base-url https://api.deepseek.com/v1 --tag flash
 ```
 
-脚本会通过真实 HTTPS 调用 DeepSeek 接口并在响应中记录 `model` 与 `system_fingerprint`（模型版本指纹）、token `usage` 与延迟；若未设置 API Key 或网络鉴权失败，会直接报错退出，不会生成虚假的 `verified` 记录。
+预期结果：退出码 0，5 个样例全部 `[M*] passed=True`，`aggregate.pass_rate=1.0`、`pass_status="full_pass"`；JSON 内记录 `system_fingerprint`（模型版本指纹）、每次调用的 `raw_response`、token `usage` 与延迟。脚本使用 `ProxyHandler({})` 直连 `api.deepseek.com`（不受本机残留 HTTP_PROXY 影响）；若未设置 API Key 或鉴权失败会直接报错退出，绝不生成虚假的 `verified` 记录。
 
 ### D. 部分模型连接失败的排查提示（FAQ）
 
