@@ -1,0 +1,20 @@
+{
+  "A": {
+    "offline_pins": 60,
+    "cli_pins": 60,
+    "diff_count": 0,
+    "diffs": []
+  },
+  "B": {
+    "offline_pins": 40,
+    "cli_pins": 40,
+    "diff_count": 0,
+    "diffs": []
+  },
+  "C": {
+    "offline_pins": 58,
+    "cli_pins": 58,
+    "diff_count": 0,
+    "diffs": []
+  }
+}

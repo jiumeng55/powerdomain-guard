@@ -1,0 +1,77 @@
+{
+  "note": "正样本缺陷均为夹具生成时明确注入并核对位号的硬件设计缺陷；负样本工程 C 期望全部工况零倒灌告警。",
+  "positive": [
+    {
+      "fixture": "A",
+      "scenario": "RAIL_OFF:+3V3",
+      "rule": "UNPOWERED_RAIL_BACKFEED",
+      "target_net": "+3V3",
+      "key_component": "R5"
+    },
+    {
+      "fixture": "A",
+      "scenario": "RAIL_OFF:+3V3",
+      "rule": "UNPOWERED_RAIL_BACKFEED",
+      "target_net": "+3V3",
+      "key_component": "R6"
+    },
+    {
+      "fixture": "A",
+      "scenario": "BOTH_POWERED",
+      "rule": "USB_TO_BATTERY_DIRECT",
+      "target_net": "BAT+",
+      "key_component": "R7"
+    },
+    {
+      "fixture": "A",
+      "scenario": "BAT_ONLY_NO_USB",
+      "rule": "BATTERY_TO_USB_BACKFEED",
+      "target_net": "VBUS_5V",
+      "key_component": "R7"
+    },
+    {
+      "fixture": "B",
+      "scenario": "RAIL_OFF:+3V3",
+      "rule": "UNPOWERED_RAIL_BACKFEED",
+      "target_net": "+3V3",
+      "key_component": "U1"
+    },
+    {
+      "fixture": "B",
+      "scenario": "RAIL_OFF:+3V3",
+      "rule": "UNPOWERED_RAIL_BACKFEED",
+      "target_net": "+3V3",
+      "key_component": "R3"
+    }
+  ],
+  "negative_fixture": "C",
+  "auto_fix_expectations": [
+    {
+      "fixture": "A",
+      "expect_eliminated": true,
+      "designator": "R5"
+    },
+    {
+      "fixture": "A",
+      "expect_eliminated": true,
+      "designator": "R6"
+    },
+    {
+      "fixture": "A",
+      "expect_eliminated": true,
+      "designator": "R7"
+    },
+    {
+      "fixture": "B",
+      "expect_eliminated": true,
+      "designator": "R3"
+    }
+  ],
+  "manual_advice_expectations": [
+    {
+      "fixture": "B",
+      "note": "CH340C 推挽 5V TXD 倒灌需电平转换器或串联限流电阻方案，不宣称一键改网修复",
+      "designator": "U1"
+    }
+  ]
+}

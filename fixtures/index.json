@@ -1,0 +1,5 @@
+{
+  "A": "fixtures/A_typec_liion_fault/pdg_fix_A_1798606135368",
+  "B": "fixtures/B_uart_5v_3v3_fault/pdg_fix_B_1798606174463",
+  "C": "fixtures/C_protected_ok/pdg_fix_C_1798606240243"
+}

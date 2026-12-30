@@ -1,0 +1,16 @@
+{
+  "id": "A",
+  "title": "Type-C 锂电充电多电源板（注入跨域上拉与 0Ω USB-电池桥接缺陷）",
+  "generated_by": "嘉立创EDA专业版 lceda-pro CLI (官方 getNetlistFile 基准网表)",
+  "generated_at": "2026-12-30T12:49:31",
+  "project_id": "15eab9480df24d03ef9a4ad691c10a29283b699b459bba99b2f8e590d7c290c0",
+  "schematic": "Schematic1",
+  "page": "P1",
+  "drc_summary": {
+    "total": 20,
+    "counts": {
+      "warn": 20
+    }
+  },
+  "schematic_pins_verified": 60
+}

@@ -1,0 +1,51 @@
+{
+  "A": {
+    "usbc": "USBC1",
+    "r_cc1": "R1",
+    "r_cc2": "R2",
+    "u_chg": "U1",
+    "r_prog": "R3",
+    "c_vbus": "C1",
+    "j_bat": "U2",
+    "u_prot": "U3",
+    "r_prot": "R4",
+    "c_prot": "C2",
+    "u_ldo": "LDO1",
+    "c_ldo_out": "C3",
+    "u_mcu": "U4",
+    "u_eeprom": "U5",
+    "r_pu_sda": "R5",
+    "r_pu_scl": "R6",
+    "r_usb_bridge": "R7"
+  },
+  "B": {
+    "usbc": "USBC1",
+    "r_cc1": "R1",
+    "r_cc2": "R2",
+    "u_ch340": "U1",
+    "c_v3": "C1",
+    "j_bat": "U2",
+    "u_ldo": "LDO1",
+    "c_ldo_out": "C2",
+    "u_mcu": "U3",
+    "r_pu_rst": "R3"
+  },
+  "C": {
+    "usbc": "USBC1",
+    "r_cc1": "R1",
+    "r_cc2": "R2",
+    "u_chg": "U1",
+    "r_prog": "R3",
+    "c_vbus": "C1",
+    "j_bat": "U2",
+    "u_prot": "U3",
+    "r_prot": "R4",
+    "c_prot": "C2",
+    "u_ldo": "LDO1",
+    "c_ldo_out": "C3",
+    "u_mcu": "U4",
+    "u_eeprom": "U5",
+    "r_pu_sda": "R5",
+    "r_pu_scl": "R6"
+  }
+}

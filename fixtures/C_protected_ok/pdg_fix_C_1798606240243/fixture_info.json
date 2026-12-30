@@ -1,0 +1,16 @@
+{
+  "id": "C",
+  "title": "正确电源域设计的负样本板（I²C 上拉接 +3V3、无 USB-BAT 桥接、TP4056 反向阻断）",
+  "generated_by": "嘉立创EDA专业版 lceda-pro CLI (官方 getNetlistFile 基准网表)",
+  "generated_at": "2026-12-30T12:51:22",
+  "project_id": "ec8ea43b78ce723ba745886fa0f0b15ab95d98a95cc0de0b86301d5e4d650b68",
+  "schematic": "Schematic1",
+  "page": "P1",
+  "drc_summary": {
+    "total": 17,
+    "counts": {
+      "warn": 17
+    }
+  },
+  "schematic_pins_verified": 58
+}

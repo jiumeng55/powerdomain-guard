@@ -1,0 +1,16 @@
+{
+  "id": "B",
+  "title": "CH340C 5V USB 串口与 3.3V MCU 通信板（注入 5V 推挽倒灌与 RESET 5V 上拉）",
+  "generated_by": "嘉立创EDA专业版 lceda-pro CLI (官方 getNetlistFile 基准网表)",
+  "generated_at": "2026-12-30T12:50:37",
+  "project_id": "3c0fada4fc85a49e4ffe7e135f687328bf596520f1ea928f3f6f4b118d36cb30",
+  "schematic": "Schematic1",
+  "page": "P1",
+  "drc_summary": {
+    "total": 14,
+    "counts": {
+      "warn": 14
+    }
+  },
+  "schematic_pins_verified": 40
+}
