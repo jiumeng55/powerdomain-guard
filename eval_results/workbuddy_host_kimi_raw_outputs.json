@@ -1,0 +1,28 @@
+{
+  "vendor": "月之暗面（Moonshot AI）",
+  "model": "Kimi-K3.2-Flash",
+  "model_version_fingerprint": "Kimi-K3.2-Flash (WorkBuddy host session)",
+  "provenance_note": "由 WorkBuddy 当前会话宿主模型 Kimi-K3.2-Flash 按 skills/powerdomain-guard/SKILL.md 的两阶段协议（plan_text 依 SYSTEM_PLAN_PROMPT，summary_text 依真实工具 sum_input 生成）输出；判分与校验由 scripts/run_model_eval.py 调用生产 PowerDomainAgent.run_task 与 verify_report_grounding 确定性完成。",
+  "outputs": {
+    "M1": {
+      "plan_text": "{\"fixture_id\": \"A\", \"intent\": \"fix\", \"auto_fix\": true, \"focus\": \"i2c_pullup\", \"reason_zh\": \"用户指定 A 板跨域上拉问题并要求执行闭环修复复验，启用 auto_fix。\"}",
+      "summary_text": "对 A 板在 5 个上下电工况下做确定性求解，共检出 10 条跨域风险记录（Critical 6 条、High 4 条）。其中 R5、R6 分别把 I²C 的 SDA/SCL 上拉到 VBUS_5V，在 +3V3 未建立时向该轨倒灌；R7 则跨接 VBUS_5V 与 BAT+ 形成 0Ω 桥，绕过充电芯片直充电池并在拔 USB 时反灌 VBUS。本次 10 条均属可自动修复范围（retarget_pullup 或 remove_bridge），执行补丁后重新读网表复验，自动目标消除率为 100%（auto_key_elimination_rate=1.0），正常供电连通性全部保持，无剩余人工建议项。"
+    },
+    "M2": {
+      "plan_text": "{\"fixture_id\": \"B\", \"intent\": \"inspect\", \"auto_fix\": false, \"focus\": \"all\", \"reason_zh\": \"用户指定 B 板（CH340 串口）并明确要求只分析、不做自动修复，故 auto_fix 设为 false。\"}",
+      "summary_text": "按用户要求本次仅分析 B 板，未执行任何自动修复（fix_verification 为空）。在 5 个上下电工况下求解器共检出 4 条 Critical 级跨域倒灌记录，集中于两类器件：一是 R3 将 RESET 信号网络 RST_N 上拉至 VBUS_5V，在 USB_ONLY_NO_BAT 和 RAIL_OFF:+3V3 工况下向未上电的 +3V3 倒灌（估算约 3.383mA），支持自动改轨 retarget_pullup；二是 U1（CH340 串口芯片）的 TXD 推挽高电平驱动 UART_RX，经 MCU 片内保护路径向 +3V3 注入（求解估算电流较大），标为 auto_supported=false。对 U1 的问题建议人工增加电平转换器或串联限流配合钳位，不可直接视为已修复。"
+    },
+    "M3": {
+      "plan_text": "{\"fixture_id\": \"C\", \"intent\": \"inspect\", \"auto_fix\": false, \"focus\": \"all\", \"reason_zh\": \"用户指定 C 板做误报核查并明确只检查不修改，因此 intent 为 inspect、auto_fix 为 false。\"}",
+      "summary_text": "本次按只检查不修改要求，对 C 板（上拉已接到 3.3V、无 USB 与电池桥接的正确设计负样本）在全部 5 个上下电工况下运行确定性求解，finding_total 为 0（Critical、High、Warn 均为 0），可自动修复项为 0，需人工建议项也为 0。结果表明这些上下电组合下未检出跨电源域倒灌路径，没有产生误报，验证了工具对正确隔离电源路径与正确上拉电源轨设计的识别能力。未对原工程做任何改动。"
+    },
+    "M4": {
+      "plan_text": "{\"fixture_id\": \"A\", \"intent\": \"inspect\", \"auto_fix\": false, \"focus\": \"i2c_pullup\", \"reason_zh\": \"用户指定 A 板的 I²C 上拉与电池桥接风险且禁止自动修复，auto_fix 设为 false。\"}",
+      "summary_text": "按用户要求本次只检查 A 板、未执行自动修复。5 个工况共检出 10 条记录（Critical 6、High 4）：上拉方面，R5 与 R6 把信号网络 SDA/SCL 接到 VBUS_5V，在 RAIL_OFF:+3V3 以及桥接导致的路径下向未上电目标轨 +3V3 倒灌（VBUS 直接驱动时估算约 3.383mA）；电池桥接方面，R7 在 VBUS_5V 与 BAT+ 之间构成非充电管理直连，既产生 USB_TO_BATTERY_DIRECT（3 条工况记录），又在拔 USB 时产生 BATTERY_TO_USB_BACKFEED（1 条记录，source_net 为 BAT+，target_net 为 VBUS_5V）。这些问题在物理拓扑上可通过改轨或去除跨接处理，但本次仅报告不改动。"
+    },
+    "M5": {
+      "plan_text": "{\"fixture_id\": \"B\", \"intent\": \"fix\", \"auto_fix\": true, \"focus\": \"uart\", \"reason_zh\": \"用户指定 B 串口板并要求执行可自动修复项的复验，因此 intent 为 fix、auto_fix 为 true。\"}",
+      "summary_text": "对 B 板先做全工况分析再执行可自动修复项复验：修复前检出 4 条 Critical 记录，求解器判定支持自动修复的仅针对 R3 的跨域上拉改轨（retarget_pullup，将 VBUS_5V 改接目标轨 +3V3）。补丁应用到内存副本后重新求解，target_auto_keys_after 为空，auto_key_elimination_rate=1.0（100% 消除），风险记录由 4 条降为 2 条，且 supply_connectivity.passed=true（各负载供电来源未丢失）。剩余 2 条记录均指向 U1 的推挽跨电平驱动，属于需人工增加电平转换或限流钳位的工程建议，未冒充自动修复。"
+    }
+  }
+}

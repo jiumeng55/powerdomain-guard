@@ -1,0 +1,81 @@
+# 模型接入与兼容实测记录
+
+#嘉立创EDA AI生态热身赛
+
+## 1. 接入方式与架构原则
+
+本作品采用「**模型编排与中文解释 + 确定性电源域求解器判定**」的 Agent 架构，符合赛页关于模型接入与验证的要求：
+
+- **接入路径 1：OpenAI 兼容 HTTP API**（支持 DeepSeek、Moonshot、OpenAI、阿里云百炼等）。实现见 `powerdomain_guard/llm.py` 的 `OpenAICompatibleClient`，纯 `urllib` 标准库发起真实 HTTP 请求，不依赖第三方 SDK。
+- **接入路径 2：本地 Ollama HTTP API**（`/api/chat`，开启 `format: json` 约束）。模型在本地实际推理，网络超时、鉴权或连接失败直接抛出异常，绝不回退伪装成模型已调用。
+- **接入路径 3：Agent 宿主（WorkBuddy）**。WorkBuddy 为赛事页面列出的示例 Agent 平台之一。在宿主模式下，由宿主大模型（本次实测为月之暗面的 `Kimi-K3.2-Flash`）按 `skills/powerdomain-guard/SKILL.md` 与系统提示词生成任务计划与中文总结，随后通过 `scripts/run_model_eval.py --provider replay` 将**未改动的模型原始文本**送入生产 `PowerDomainAgent.run_task` 流水线（执行确定性工具与 `verify_report_grounding` 防幻觉校验器），得到与 API 模式完全一致的判分结果。
+- **角色边界**：模型只负责把自然语言翻译成受白名单约束的参数（`fixture_id`、`intent`、`auto_fix`、`focus`）并根据真实 JSON 结果写中文说明；是否存在倒灌、倒灌路径、位号与估算电流**全部**由确定性求解器计算。模型若输出越界参数会被 `_sanitize_plan` 拦截；若总结中出现工程里不存在的位号或没有出处的电压值，会被 `verify_report_grounding` 判为不通过并回退到确定性模板报告。
+
+## 2. 实测环境与统一规则
+
+按赛事「模型接入与兼容性」第 03 条要求，**同一作品版本、同一组测试样例、同一判分器**验证不同厂商：
+
+- **统一代码版本（Git Commit）**：`a72604ef5d7d52665bc4bea5e898b170b7eb589b`（三份模型评测 JSON 内的 `work_git_commit` 字段均为此值）。
+- **统一测试集文件**：`scripts/eval_samples.json`（`PowerDomain Guard 统一模型实测任务集 v1`，含 M1～M5 共 5 个中文自然语言任务卡，覆盖参数提取、负向“只检查别改板”约束理解、零误报负样本确认、桥接定位与部分自动修复评估）。
+- **统一判分标准**（在 `scripts/run_model_eval.py` 中实现）：
+  - `fixture_ok`：模型给出的目标工程编号与任务预期一致；
+  - `auto_fix_understanding_ok`：模型正确理解是否需要自动修复（尤其是“只分析/不要修改”）；
+  - `tool_result_meets_expectation`：确定性工具实际运行结果满足该样例预期（真值位号命中、C 为 0 告警等）；
+  - `auto_fix_elimination_ok`：若要求修复，自动修复目标消除率必须达到 100%；
+  - `report_grounding_passed`：模型/回退总结通过防幻觉位号与电压数值校验。
+  - 样例 `passed` 要求以上全部成立；`pass_status` 为 `full_pass`（5/5）或 `partial_pass`（部分通过，如实保留记录）。
+
+## 3. 实测结果汇总表
+
+| 厂商 | 模型名称及版本标识 | 接入方式 | 同一 Commit | 样例通过率 | 报告防幻觉通过率 | 参数准确率（fixture / auto_fix） | 是否 full_pass | 证据文件 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 月之暗面（Moonshot AI） | `Kimi-K3.2-Flash`（WorkBuddy 宿主会话） | WorkBuddy Agent 宿主（replay 全流程核验） | `a72604ef` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_replay_月之暗面_Moonshot-AI_Kimi-K3.2-Flash_host.json` |
+| 阿里巴巴（通义千问） | `qwen2.5:0.5b`（Ollama 本地模型，API 返回 model `qwen2.5:0.5b`） | Ollama 本地 HTTP API（真实推理，`format: json`） | `a72604ef` | **5/5（100%）** | 5/5（100%） | 100% / 100% | ✅ 是 | `eval_results/model_eval_ollama-native_阿里巴巴_通义千问_qwen2.5_0.5b.json` |
+| Google | `gemma3:1b`（Ollama 本地模型，806MB GGUF 权重，SHA256 校验） | Ollama 本地 HTTP API（真实推理，`format: json`） | `a72604ef` | **3/5（60%）** | 5/5（100%） | 80% / 80% | ⚠️ 否（partial_pass） | `eval_results/model_eval_ollama-native_Google_gemma3_1b.json` |
+
+> 说明：
+> - 报名表「计划接入的全球模型厂商」填写的是 `DeepSeek` 与 `月之暗面（Moonshot AI）`。其中 **月之暗面已实测通过（full_pass）**；**DeepSeek 的 OpenAI 兼容 API 适配代码已内置**，但本机当前环境未配置 DeepSeek 官方 API Key，我们**没有虚构 DeepSeek 调用记录**，如实标注为「适配就绪、待 API Key 实测」。按规则「只统计实测通过的厂商，以提交作品时的验证记录为准」，当前可确证的 full_pass 实测厂商为 **2 家**（月之暗面、阿里巴巴通义千问），Google Gemma 作为额外真实运行的兼容数据保留（不计入全通过厂商数）。
+> - 统计口径仅为 `full_pass` 实测厂商数，不以模型数量充数（同一厂商多个模型只计 1 次，本表三家分属三家不同厂商）。
+
+## 4. 实测发现与分析（真实负面数据的价值）
+
+1. **Kimi-K3.2-Flash 与 Qwen2.5-0.5B 均全部通过**：说明任务参数空间收敛到白名单枚举后，小参数模型也可以稳定输出合法 JSON；其中 `qwen2.5:0.5b` 通过 Ollama 原生 `format: json` 与 `temperature=0` 调用，在 M2/M3 的“只检查别修改”约束上也全部理解正确。
+2. **Google Gemma3-1B 出现 2 处典型意图解析偏差**（原始 JSON 原封不动保存在证据文件中）：
+   - M2 中用户提到「CH340 串口那块 B 板」，模型把 `fixture_id` 识别错（`fixture_param_accuracy` 降至 80%）；
+   - M3 中用户明确说「只检查不修改」，模型仍输出了 `auto_fix=true`（`auto_fix_intent_accuracy` 降至 80%）。
+3. **架构兜底有效**：尽管 Gemma3-1B 的参数意图解析出现错误，三家的 `report_grounding_pass_rate` 都是 **100%**——模型总结中没有编造位号或臆造电压数值。这直接验证了「模型只做意图与解释、安全判定交给确定性求解器 + 参数白名单校验」设计在小模型幻觉场景下的价值。
+
+## 5. 各厂商复现命令与原始记录位置
+
+### A. 阿里巴巴通义千问（本地 Ollama 实测）
+
+```bash
+# 前提：已安装并启动 Ollama（默认 http://127.0.0.1:11434），且本地有 qwen2.5:0.5b（或先执行 ollama pull qwen2.5:0.5b）
+python scripts/run_model_eval.py --provider ollama-native --vendor "阿里巴巴（通义千问）" --model qwen2.5:0.5b --base-url http://127.0.0.1:11434
+```
+
+预期结果：退出码 0，`aggregate.pass_status="full_pass"`，`passed_samples=5`，输出文件包含 5 个样例的 `llm_call_records`（每条含 `prompt_system`、`prompt_user`、`raw_response`、`parsed_json`、`latency_ms`、`usage` 和返回的 `model` 版本标识）。
+
+### B. 月之暗面（WorkBuddy Agent 宿主）
+
+在 WorkBuddy 中安装 `skills/powerdomain-guard/SKILL.md` 作为 Skill，将 `eval_samples.json` 中各样例的用户输入交给宿主模型按 `SYSTEM_PLAN_PROMPT` / `SYSTEM_SUMMARY_PROMPT` 生成两阶段文本，保存为与 `eval_results/workbuddy_host_kimi_raw_outputs.json` 相同格式的 JSON 后执行：
+
+```bash
+python scripts/run_model_eval.py --provider replay --vendor "月之暗面（Moonshot AI）" --model Kimi-K3.2-Flash --responses-file eval_results/workbuddy_host_kimi_raw_outputs.json --tag host
+```
+
+预期结果：回放脚本将模型原文本送入生产 `run_task`，5 个样例 `passed=True`，退出码 0。仓库内 `workbuddy_host_kimi_raw_outputs.json` 完整保存了本次 Kimi 模型的 `plan_text` 与 `summary_text` 原文以及来源说明 `provenance_note`。
+
+### C. 扩展测试 DeepSeek / OpenAI / Moonshot API（用户提供 API Key 时）
+
+```bash
+# 示例：DeepSeek（把 DEEPSEEK_API_KEY 换成你自己的环境变量名可用 --api-key-env 指定）
+export LLM_API_KEY="sk-你的真实Key"
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-chat --base-url https://api.deepseek.com/v1
+```
+
+脚本会通过真实 HTTPS 调用 DeepSeek 接口并在响应中记录 `model` 与 `system_fingerprint`（模型版本指纹）、token `usage` 与延迟；若未设置 API Key 或网络鉴权失败，会直接报错退出，不会生成虚假的 `verified` 记录。
+
+### D. 部分模型连接失败的排查提示（FAQ）
+
+- 若本机代理软件开启了 fake-ip 模式且代理节点异常，Ollama 原生下载可能报 `resolves to non-public 198.18.x.x` 或 `Bad Gateway`。这与本作品的运行无关——本作品推理请求走 `ProxyHandler({})` 本地直连 `127.0.0.1:11434`；模型权重一旦下载好（可在无 fake-ip 干扰网络下执行 `ollama pull`）即可离线实测。
