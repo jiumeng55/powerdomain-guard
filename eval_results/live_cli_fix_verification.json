@@ -1,0 +1,1224 @@
+{
+  "generated_at": "2026-12-30T12:58:24",
+  "executable": "D:\\software\\lceda-pro\\lceda-pro.exe",
+  "method": "lceda-pro open + invoke(SCH_SourcePrimitiveWire/Component/Attribute) + waitForPersistReady + getNetlistFile + sch_Drc.check + 快照恢复",
+  "repo_fixtures_untouched": true,
+  "runs": {
+    "A": {
+      "project_manifest": "C:/Users/18415/AppData/Local/Temp/pdg_live_verify_c61b8pyt/pdg_fix_A_1798606135368/pdg_fix_A_1798606135368.eprj3",
+      "snapshot_dir": "C:/Users/18415/AppData/Local/Temp/powerdomain_guard_snapshots/pdg_fix_A_1798606135368_20261230_125716_36060",
+      "restore_after_verify": true,
+      "success": true,
+      "baseline": {
+        "component_count": 17,
+        "connected_pins": 60,
+        "analysis_summary": {
+          "scenario_count": 5,
+          "finding_total": 10,
+          "by_rule": {
+            "USB_TO_BATTERY_DIRECT": 3,
+            "UNPOWERED_RAIL_BACKFEED": 6,
+            "BATTERY_TO_USB_BACKFEED": 1
+          },
+          "by_severity": {
+            "critical": 6,
+            "high": 4
+          },
+          "auto_fixable_findings": 10,
+          "manual_advice_findings": 0
+        },
+        "drc": {
+          "total": 20,
+          "counts": {
+            "fatalError": 0,
+            "error": 0,
+            "warn": 20
+          },
+          "items": [
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "a1a93ed661b58ea8",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "USBC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "610cf134b3dc3f5c",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "U1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "bf770a9239cb13f3",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "R7"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "dff7e2067f940f06",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c7185f703ddb4173",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "432b1959c4f4dcf4",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "CC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "05ea69a2682e1f14",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "BAT+"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "e9aedf71f9a6174b",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "57ed4833d1c6a3ac",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "PROG"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "0f61fbcfd4d21204",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "7400ea062f1bddee",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "76f86d49d4a0f4ef",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "d2e67d6cc84d9a50",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "eb585b037f496d88",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "583bac6a3cf084e9",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "19ea3fc8d1a3aebf",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "a00180d358dff08d",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c8812e94766855d3",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "BAT+"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "9dd7870612043faa",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "primitives": [
+                {
+                  "primitiveId": "e61fc6a9078c55e9",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "C2($1I11)"
+                }
+              ]
+            }
+          ]
+        },
+        "planned_auto_items": [
+          {
+            "rule": "USB_TO_BATTERY_DIRECT",
+            "scenario_ids": [
+              "BOTH_POWERED",
+              "USB_ONLY_NO_BAT",
+              "BAT_ONLY_NO_USB",
+              "RAIL_OFF:+3V3"
+            ],
+            "kind": "remove_bridge",
+            "target_designator": "R7",
+            "pin_number": "",
+            "old_net": "VBUS_5V",
+            "new_net": "",
+            "other_pin_net": "BAT+",
+            "reason_zh": "电阻 R7（阻值 0Ω，型号 0603WAF0000T5E）跨接在电源轨 VBUS_5V 与 BAT+ 之间，绕过了充电管理或电源隔离路径。",
+            "expected_effect_zh": "从原理图移除误放的桥接器件 R7（等效断开该非预期桥），充电/电池正极仍由正常电源路径供电。",
+            "auto_supported": true,
+            "extra": {
+              "pin_nets": [
+                "VBUS_5V",
+                "BAT+"
+              ],
+              "resistance_ohm": 0.0
+            }
+          },
+          {
+            "rule": "UNPOWERED_RAIL_BACKFEED",
+            "scenario_ids": [
+              "BAT_ONLY_NO_USB",
+              "RAIL_OFF:+3V3"
+            ],
+            "kind": "retarget_pullup",
+            "target_designator": "R5",
+            "pin_number": "2",
+            "old_net": "VBUS_5V",
+            "new_net": "+3V3",
+            "other_pin_net": "SDA",
+            "reason_zh": "电阻 R5（阻值 1kΩ）的 2 脚当前接在 VBUS_5V，而信号 SDA 所属目标芯片供电轨为 +3V3。跨电源域上拉会在 +3V3 未上电时经片内 ESD 二极管倒灌。",
+            "expected_effect_zh": "将该电阻 2 脚改接到目标电源轨 +3V3，消除跨域上拉倒灌，同时保留对信号 SDA 的上拉功能。",
+            "auto_supported": true,
+            "extra": {}
+          },
+          {
+            "rule": "UNPOWERED_RAIL_BACKFEED",
+            "scenario_ids": [
+              "BAT_ONLY_NO_USB",
+              "RAIL_OFF:+3V3"
+            ],
+            "kind": "retarget_pullup",
+            "target_designator": "R6",
+            "pin_number": "2",
+            "old_net": "VBUS_5V",
+            "new_net": "+3V3",
+            "other_pin_net": "SCL",
+            "reason_zh": "电阻 R6（阻值 1kΩ）的 2 脚当前接在 VBUS_5V，而信号 SCL 所属目标芯片供电轨为 +3V3。跨电源域上拉会在 +3V3 未上电时经片内 ESD 二极管倒灌。",
+            "expected_effect_zh": "将该电阻 2 脚改接到目标电源轨 +3V3，消除跨域上拉倒灌，同时保留对信号 SCL 的上拉功能。",
+            "auto_supported": true,
+            "extra": {}
+          }
+        ]
+      },
+      "source_apply_results": {
+        "results": [
+          {
+            "item": {
+              "rule": "USB_TO_BATTERY_DIRECT",
+              "scenario_ids": [
+                "BOTH_POWERED",
+                "USB_ONLY_NO_BAT",
+                "BAT_ONLY_NO_USB",
+                "RAIL_OFF:+3V3"
+              ],
+              "kind": "remove_bridge",
+              "target_designator": "R7",
+              "pin_number": "",
+              "old_net": "VBUS_5V",
+              "new_net": "",
+              "other_pin_net": "BAT+",
+              "reason_zh": "电阻 R7（阻值 0Ω，型号 0603WAF0000T5E）跨接在电源轨 VBUS_5V 与 BAT+ 之间，绕过了充电管理或电源隔离路径。",
+              "expected_effect_zh": "从原理图移除误放的桥接器件 R7（等效断开该非预期桥），充电/电池正极仍由正常电源路径供电。",
+              "auto_supported": true,
+              "extra": {
+                "pin_nets": [
+                  "VBUS_5V",
+                  "BAT+"
+                ],
+                "resistance_ohm": 0
+              }
+            },
+            "ok": true,
+            "removed_component_id": "bf770a9239cb13f3",
+            "removed_result": {
+              "primitiveId": "bf770a9239cb13f3",
+              "removedWires": 0
+            }
+          },
+          {
+            "item": {
+              "rule": "UNPOWERED_RAIL_BACKFEED",
+              "scenario_ids": [
+                "BAT_ONLY_NO_USB",
+                "RAIL_OFF:+3V3"
+              ],
+              "kind": "retarget_pullup",
+              "target_designator": "R5",
+              "pin_number": "2",
+              "old_net": "VBUS_5V",
+              "new_net": "+3V3",
+              "other_pin_net": "SDA",
+              "reason_zh": "电阻 R5（阻值 1kΩ）的 2 脚当前接在 VBUS_5V，而信号 SDA 所属目标芯片供电轨为 +3V3。跨电源域上拉会在 +3V3 未上电时经片内 ESD 二极管倒灌。",
+              "expected_effect_zh": "将该电阻 2 脚改接到目标电源轨 +3V3，消除跨域上拉倒灌，同时保留对信号 SDA 的上拉功能。",
+              "auto_supported": true,
+              "extra": {}
+            },
+            "ok": true,
+            "removed_wire_ids": [
+              "a99ee11288cf34b3"
+            ],
+            "new_wire_id": "3c0512149ebb0a66",
+            "new_segment": [
+              [
+                820,
+                140
+              ],
+              [
+                860,
+                140
+              ]
+            ],
+            "new_net": "+3V3"
+          },
+          {
+            "item": {
+              "rule": "UNPOWERED_RAIL_BACKFEED",
+              "scenario_ids": [
+                "BAT_ONLY_NO_USB",
+                "RAIL_OFF:+3V3"
+              ],
+              "kind": "retarget_pullup",
+              "target_designator": "R6",
+              "pin_number": "2",
+              "old_net": "VBUS_5V",
+              "new_net": "+3V3",
+              "other_pin_net": "SCL",
+              "reason_zh": "电阻 R6（阻值 1kΩ）的 2 脚当前接在 VBUS_5V，而信号 SCL 所属目标芯片供电轨为 +3V3。跨电源域上拉会在 +3V3 未上电时经片内 ESD 二极管倒灌。",
+              "expected_effect_zh": "将该电阻 2 脚改接到目标电源轨 +3V3，消除跨域上拉倒灌，同时保留对信号 SCL 的上拉功能。",
+              "auto_supported": true,
+              "extra": {}
+            },
+            "ok": true,
+            "removed_wire_ids": [
+              "a00180d358dff08d"
+            ],
+            "new_wire_id": "e489cb596dd89bcf",
+            "new_segment": [
+              [
+                1120,
+                140
+              ],
+              [
+                1160,
+                140
+              ]
+            ],
+            "new_net": "+3V3"
+          }
+        ],
+        "persist": {
+          "ok": true,
+          "value": {
+            "waitedMs": 459,
+            "pendingDocs": []
+          }
+        }
+      },
+      "after": {
+        "component_count": 16,
+        "connected_pins": 58,
+        "analysis_summary": {
+          "scenario_count": 5,
+          "finding_total": 0,
+          "by_rule": {},
+          "by_severity": {},
+          "auto_fixable_findings": 0,
+          "manual_advice_findings": 0
+        },
+        "drc": {
+          "total": 19,
+          "counts": {
+            "fatalError": 0,
+            "error": 0,
+            "warn": 19
+          },
+          "items": [
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "a1a93ed661b58ea8",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "USBC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "610cf134b3dc3f5c",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "U1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "dff7e2067f940f06",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c7185f703ddb4173",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "432b1959c4f4dcf4",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "CC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "05ea69a2682e1f14",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "BAT+"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "e9aedf71f9a6174b",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "57ed4833d1c6a3ac",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "PROG"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "0f61fbcfd4d21204",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "7400ea062f1bddee",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "76f86d49d4a0f4ef",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "d2e67d6cc84d9a50",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "eb585b037f496d88",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "583bac6a3cf084e9",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "19ea3fc8d1a3aebf",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c8812e94766855d3",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "BAT+"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "9dd7870612043faa",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "e489cb596dd89bcf",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "+3V3"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "primitives": [
+                {
+                  "primitiveId": "e61fc6a9078c55e9",
+                  "sheet": "f1c64df450b1cfdc",
+                  "name": "C2($1I11)"
+                }
+              ]
+            }
+          ]
+        },
+        "offline_parser_diff_pins_vs_live_cli_after": 0
+      },
+      "verification": {
+        "auto_target_elimination_rate": 1.0,
+        "auto_target_eliminated_keys": [
+          [
+            "R5",
+            "retarget_pullup"
+          ],
+          [
+            "R6",
+            "retarget_pullup"
+          ],
+          [
+            "R7",
+            "remove_bridge"
+          ]
+        ],
+        "remaining_auto_keys": [],
+        "drc_error_fatal_before": 0,
+        "drc_error_fatal_after": 0,
+        "no_new_drc_errors": true,
+        "supply_connectivity": {
+          "passed": true,
+          "checks": [
+            {
+              "scenario": "BOTH_POWERED",
+              "load_ic": "U4",
+              "vdd_net": "+3V3",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            },
+            {
+              "scenario": "BOTH_POWERED",
+              "load_ic": "U5",
+              "vdd_net": "+3V3",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            },
+            {
+              "scenario": "USB_ONLY_NO_BAT",
+              "load_ic": "U4",
+              "vdd_net": "+3V3",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            },
+            {
+              "scenario": "USB_ONLY_NO_BAT",
+              "load_ic": "U5",
+              "vdd_net": "+3V3",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            }
+          ]
+        },
+        "offline_live_netlist_match_pins_diff": 0
+      },
+      "rollback": {
+        "rollback_exact_hash_match": true,
+        "files_compared": 7
+      },
+      "initial_files_unchanged": true,
+      "snapshot_temp_dir_cleaned": true
+    },
+    "B": {
+      "project_manifest": "C:/Users/18415/AppData/Local/Temp/pdg_live_verify_c61b8pyt/pdg_fix_B_1798606174463/pdg_fix_B_1798606174463.eprj3",
+      "snapshot_dir": "C:/Users/18415/AppData/Local/Temp/powerdomain_guard_snapshots/pdg_fix_B_1798606174463_20261230_125758_78061",
+      "restore_after_verify": true,
+      "success": true,
+      "baseline": {
+        "component_count": 10,
+        "connected_pins": 40,
+        "analysis_summary": {
+          "scenario_count": 5,
+          "finding_total": 4,
+          "by_rule": {
+            "UNPOWERED_RAIL_BACKFEED": 4
+          },
+          "by_severity": {
+            "critical": 4
+          },
+          "auto_fixable_findings": 2,
+          "manual_advice_findings": 2
+        },
+        "drc": {
+          "total": 14,
+          "counts": {
+            "fatalError": 0,
+            "error": 0,
+            "warn": 14
+          },
+          "items": [
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "42cb56ac1345dae6",
+                  "sheet": "82e04f323312ed10",
+                  "name": "USBC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "2db21eb41910ac66",
+                  "sheet": "82e04f323312ed10",
+                  "name": "U1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "041b374166038d5c",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "6e7bd27c129075e8",
+                  "sheet": "82e04f323312ed10",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "d04df07af336df61",
+                  "sheet": "82e04f323312ed10",
+                  "name": "CC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "031544582fe9aaf1",
+                  "sheet": "82e04f323312ed10",
+                  "name": "USB_DM"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "8bb015a7affb8c88",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "f9053fd73620a3a5",
+                  "sheet": "82e04f323312ed10",
+                  "name": "UART_RX"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "fd59f87e36e31413",
+                  "sheet": "82e04f323312ed10",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "3a5e159b707c2a3d",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "7a0a9ab0ea080fbd",
+                  "sheet": "82e04f323312ed10",
+                  "name": "RST_N"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c61e7af1614bcd6e",
+                  "sheet": "82e04f323312ed10",
+                  "name": "UART_RX"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c44003ef47bc7540",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "primitives": [
+                {
+                  "primitiveId": "24c1fcdec577cd1d",
+                  "sheet": "82e04f323312ed10",
+                  "name": "C1($1I6)"
+                }
+              ]
+            }
+          ]
+        },
+        "planned_auto_items": [
+          {
+            "rule": "UNPOWERED_RAIL_BACKFEED",
+            "scenario_ids": [
+              "USB_ONLY_NO_BAT",
+              "RAIL_OFF:+3V3"
+            ],
+            "kind": "retarget_pullup",
+            "target_designator": "R3",
+            "pin_number": "2",
+            "old_net": "VBUS_5V",
+            "new_net": "+3V3",
+            "other_pin_net": "RST_N",
+            "reason_zh": "电阻 R3（阻值 1kΩ）的 2 脚当前接在 VBUS_5V，而信号 RST_N 所属目标芯片供电轨为 +3V3。跨电源域上拉会在 +3V3 未上电时经片内 ESD 二极管倒灌。",
+            "expected_effect_zh": "将该电阻 2 脚改接到目标电源轨 +3V3，消除跨域上拉倒灌，同时保留对信号 RST_N 的上拉功能。",
+            "auto_supported": true,
+            "extra": {}
+          }
+        ]
+      },
+      "source_apply_results": {
+        "results": [
+          {
+            "item": {
+              "rule": "UNPOWERED_RAIL_BACKFEED",
+              "scenario_ids": [
+                "USB_ONLY_NO_BAT",
+                "RAIL_OFF:+3V3"
+              ],
+              "kind": "retarget_pullup",
+              "target_designator": "R3",
+              "pin_number": "2",
+              "old_net": "VBUS_5V",
+              "new_net": "+3V3",
+              "other_pin_net": "RST_N",
+              "reason_zh": "电阻 R3（阻值 1kΩ）的 2 脚当前接在 VBUS_5V，而信号 RST_N 所属目标芯片供电轨为 +3V3。跨电源域上拉会在 +3V3 未上电时经片内 ESD 二极管倒灌。",
+              "expected_effect_zh": "将该电阻 2 脚改接到目标电源轨 +3V3，消除跨域上拉倒灌，同时保留对信号 RST_N 的上拉功能。",
+              "auto_supported": true,
+              "extra": {}
+            },
+            "ok": true,
+            "removed_wire_ids": [
+              "dcdcadcbff7b8c4c"
+            ],
+            "new_wire_id": "3b73cd874360412c",
+            "new_segment": [
+              [
+                520,
+                360
+              ],
+              [
+                560,
+                360
+              ]
+            ],
+            "new_net": "+3V3"
+          }
+        ],
+        "persist": {
+          "ok": true,
+          "value": {
+            "waitedMs": 527,
+            "pendingDocs": []
+          }
+        }
+      },
+      "after": {
+        "component_count": 10,
+        "connected_pins": 40,
+        "analysis_summary": {
+          "scenario_count": 5,
+          "finding_total": 2,
+          "by_rule": {
+            "UNPOWERED_RAIL_BACKFEED": 2
+          },
+          "by_severity": {
+            "critical": 2
+          },
+          "auto_fixable_findings": 0,
+          "manual_advice_findings": 2
+        },
+        "drc": {
+          "total": 14,
+          "counts": {
+            "fatalError": 0,
+            "error": 0,
+            "warn": 14
+          },
+          "items": [
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "42cb56ac1345dae6",
+                  "sheet": "82e04f323312ed10",
+                  "name": "USBC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "2db21eb41910ac66",
+                  "sheet": "82e04f323312ed10",
+                  "name": "U1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "041b374166038d5c",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "6e7bd27c129075e8",
+                  "sheet": "82e04f323312ed10",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "d04df07af336df61",
+                  "sheet": "82e04f323312ed10",
+                  "name": "CC1"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "031544582fe9aaf1",
+                  "sheet": "82e04f323312ed10",
+                  "name": "USB_DM"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "8bb015a7affb8c88",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "f9053fd73620a3a5",
+                  "sheet": "82e04f323312ed10",
+                  "name": "UART_RX"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "fd59f87e36e31413",
+                  "sheet": "82e04f323312ed10",
+                  "name": "VBUS_5V"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "3a5e159b707c2a3d",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "7a0a9ab0ea080fbd",
+                  "sheet": "82e04f323312ed10",
+                  "name": "RST_N"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c61e7af1614bcd6e",
+                  "sheet": "82e04f323312ed10",
+                  "name": "UART_RX"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "OBJECTOUTSIDESHEET",
+              "primitives": [
+                {
+                  "primitiveId": "c44003ef47bc7540",
+                  "sheet": "82e04f323312ed10",
+                  "name": "GND"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "primitives": [
+                {
+                  "primitiveId": "24c1fcdec577cd1d",
+                  "sheet": "82e04f323312ed10",
+                  "name": "C1($1I6)"
+                }
+              ]
+            }
+          ]
+        },
+        "offline_parser_diff_pins_vs_live_cli_after": 0
+      },
+      "verification": {
+        "auto_target_elimination_rate": 1.0,
+        "auto_target_eliminated_keys": [
+          [
+            "R3",
+            "retarget_pullup"
+          ]
+        ],
+        "remaining_auto_keys": [],
+        "drc_error_fatal_before": 0,
+        "drc_error_fatal_after": 0,
+        "no_new_drc_errors": true,
+        "supply_connectivity": {
+          "passed": true,
+          "checks": [
+            {
+              "scenario": "BOTH_POWERED",
+              "load_ic": "U1",
+              "vdd_net": "VBUS_5V",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            },
+            {
+              "scenario": "BOTH_POWERED",
+              "load_ic": "U3",
+              "vdd_net": "+3V3",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            },
+            {
+              "scenario": "USB_ONLY_NO_BAT",
+              "load_ic": "U1",
+              "vdd_net": "VBUS_5V",
+              "powered_before": true,
+              "powered_after": true,
+              "preserved": true
+            },
+            {
+              "scenario": "USB_ONLY_NO_BAT",
+              "load_ic": "U3",
+              "vdd_net": "+3V3",
+              "powered_before": false,
+              "powered_after": false,
+              "preserved": true
+            }
+          ]
+        },
+        "offline_live_netlist_match_pins_diff": 0
+      },
+      "rollback": {
+        "rollback_exact_hash_match": true,
+        "files_compared": 7
+      },
+      "initial_files_unchanged": true,
+      "snapshot_temp_dir_cleaned": true
+    }
+  }
+}

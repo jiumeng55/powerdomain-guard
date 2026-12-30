@@ -205,6 +205,7 @@ class PowerDomainAnalyzer:
                                 "scenario_label": sc.label_zh,
                                 "driver_ic": driver_br.component if driver_br else "",
                                 "pullup_signal_net": pullup_br.props.get("signal_net") if pullup_br else "",
+                                "pullup_rail_side_net": pullup_br.props.get("rail_side_net") if pullup_br else "",
                                 "pullup_signal_pin_number": pullup_br.props.get("signal_pin_number") if pullup_br else "",
                                 "pullup_rail_pin_number": pullup_br.props.get("rail_pin_number") if pullup_br else "",
                                 "pullup_other_pin_net": pullup_br.props.get("signal_net") if pullup_br else "",
