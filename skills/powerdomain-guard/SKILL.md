@@ -31,7 +31,8 @@ from powerdomain_guard.agent import PowerDomainAgent
 
 agent = PowerDomainAgent()
 # 1) 确定性执行工具（不需要 API Key）：
-# plan 字段：fixture_id ∈ {"A","B","C"}，intent ∈ {"inspect","fix","compare"}，auto_fix ∈ {true,false}
+# plan 字段：fixture_id ∈ {"A","B","C","D","E"}，intent ∈ {"inspect","fix","compare"}，auto_fix ∈ {true,false}
+# （A=充电+I²C 上拉/桥接缺陷板；B=CH340 串口板；C=正确上拉负样本；D=三路 LDO EN 分压/级联缺陷板；E=MT3608 升压+555 真实练习板）
 result = agent.run_task(
     "帮我检查 A 板锂电充电板的 I²C 上拉倒灌并复验自动修复",
     plan_override={"fixture_id": "A", "intent": "fix", "auto_fix": True}

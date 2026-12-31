@@ -1,0 +1,36 @@
+name: CI
+
+# 嘉立创EDA AI生态热身赛 — PowerDomain Guard 离线可复现与合规门禁
+# 纯 Python 标准库实现，Linux 干净环境无需安装嘉立创EDA客户端或任何第三方 pip 包即可复现全部离线验收。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  offline-verification:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests (25 methods, stdlib only)
+        run: python -m unittest discover -s tests -v
+
+      - name: Run 9-case weighted acceptance suite
+        run: python scripts/run_case_suite.py
+
+      - name: Run integrity, secret-leak and prompt-leak gates
+        run: python scripts/verify_integrity.py

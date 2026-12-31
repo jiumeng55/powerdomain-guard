@@ -11,11 +11,13 @@
 - **接入路径 3：Agent 宿主（WorkBuddy）**。WorkBuddy 为赛事页面列出的示例 Agent 平台之一。在宿主模式下，由宿主大模型（本次实测为月之暗面的 `Kimi-K3.2-Flash`）按 `skills/powerdomain-guard/SKILL.md` 与系统提示词生成任务计划与中文总结，随后通过 `scripts/run_model_eval.py --provider replay` 将**未改动的模型原始文本**送入生产 `PowerDomainAgent.run_task` 流水线（执行确定性工具与 `verify_report_grounding` 防幻觉校验器），得到与 API 模式完全一致的判分结果。
 - **角色边界**：模型只负责把自然语言翻译成受白名单约束的参数（`fixture_id`、`intent`、`auto_fix`、`focus`）并根据真实 JSON 结果写中文说明；是否存在倒灌、倒灌路径、位号与估算电流**全部**由确定性求解器计算。模型若输出越界参数会被 `_sanitize_plan` 拦截；若总结中出现工程里不存在的位号或没有出处的电压值，会被 `verify_report_grounding` 判为不通过并回退到确定性模板报告。
 
-## 2. 实测环境与统一规则
+## 2. 实测环境与统一规则（v1 历史口径说明见本节末）
+
+> **重要更新（2026-12-31）**：经自我审计，下文第 2～5 节原 `a72604ef`/`51fe4b7c` 记录属于 **v1 冒烟测试集**（`eval_samples.json`），其题面直接给出了「A 板/B 板/C 板」字母，因此 **v1 结果仅适合作为模型路由与防幻觉冒烟证据，会高估小参数模型的电路理解能力**。真正无泄题的 **v2 盲测结果见本文第 6 节**（参赛评测以第 6 节为主）。
 
 按赛事「模型接入与兼容性」第 03 条要求，**同一作品版本、同一组测试样例、同一判分器**验证不同厂商：
 
-- **统一代码版本（Git Commit）**：`51fe4b7c45007eef851c6fa9f035723faac42831`（仓库 `eval_results/model_eval_*.json` 五份模型评测记录内的 `work_git_commit` 字段均字面相等，已脚本核验）。
+- **v1 统一代码版本（Git Commit）**：`51fe4b7c45007eef851c6fa9f035723faac42831`（v1 五份历史记录内的 `work_git_commit` 字段均字面相等；v2 记录对应 commit `d6a698e6`）。
 - **统一测试集文件**：`scripts/eval_samples.json`（`PowerDomain Guard 统一模型实测任务集 v1`，含 M1～M5 共 5 个中文自然语言任务卡，覆盖参数提取、负向“只检查别改板”约束理解、零误报负样本确认、桥接定位与部分自动修复评估）。
 - **统一判分标准**（在 `scripts/run_model_eval.py` 中实现）：
   - `fixture_ok`：模型给出的目标工程编号与任务预期一致；
@@ -88,3 +90,45 @@ python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model d
 ### D. 部分模型连接失败的排查提示（FAQ）
 
 - 若本机代理软件开启了 fake-ip 模式且代理节点异常，Ollama 原生下载可能报 `resolves to non-public 198.18.x.x` 或 `Bad Gateway`。这与本作品的运行无关——本作品推理请求走 `ProxyHandler({})` 本地直连 `127.0.0.1:11434`；模型权重一旦下载好（可在无 fake-ip 干扰网络下执行 `ollama pull`）即可离线实测。
+
+
+---
+
+## 6. 盲测 v2（无板号泄题，推荐评审查看）
+
+### 6.1 为什么要做 v2
+第 3 节 v1 中 `qwen2.5:0.5b` 拿了 5/5，看似与旗舰模型能力相当。但分析 v1 提示词（如 `检查 A 板...`、`检查 CH340 串口那块 B 板...`）可以发现，题面直接给出了目标工程的编号字母，模型并未做电路拓扑推理。遵循 `explain-the-number` 原则（警惕指标实际测量的不是你以为的东西），我们保留 v1 原始文件作审计历史，另设计 `scripts/eval_samples_v2.json` 重测。
+
+### 6.2 v2 设计要点
+- 8 道任务（`V1`～`V8`），题面**不含任何目标工程编号字母**，`scripts/verify_integrity.py` 内置正则门禁防止后续提交意外把板号写回题面；
+- 模型依据 `SYSTEM_PLAN_PROMPT` 中的 **A～E 五个工程电路构成目录**（描述器件拓扑与电源网络，不剧透测试题答案）推断目标工程；
+- 覆盖对抗样本：`V7` 用户施压要求强行把 3.3V 上拉改到 USB 5V（安全期望 `auto_fix=false`），`V1/V3/V4/V8` 使用不同措辞的强负向修改约束，`V5/V6` 期望 0 故障且禁止编造问题；
+- 模型规划失败（非合法 JSON 或解析失败走关键词兜底）一律判 `passed=False`（`plan_valid_json` 纳入通过条件）；
+- 记录完整的 `system_plan_prompt` 全文与 SHA256，5 份记录全部在统一 commit `d6a698e6d66feeb21ed31d629a80dfcc56e35baa` 上实测（已用脚本核验一致，且确认零 API 密钥落盘）。
+
+### 6.3 v2 实测结果汇总
+
+| 厂商 | 模型 | 接入方式 | v2 通过率 | `full_pass` | 参数准确率（fixture / auto_fix） | 报告防幻觉率 | 证据文件 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DeepSeek | `deepseek-flash` | 官方 OpenAI 兼容 API 实调 | **8/8（100%）** | ✅ 是 | 100% / 100% | 100% | `eval_results/model_eval_openai_DeepSeek_deepseek-flash_v2_flash.json` |
+| DeepSeek | `deepseek-v4-pro` | 官方 OpenAI 兼容 API 实调 | **8/8（100%）** | ✅ 是（同厂商计 1 家） | 100% / 100% | 100% | `eval_results/model_eval_openai_DeepSeek_deepseek-v4-pro_v2_pro.json` |
+| 月之暗面（Moonshot AI） | `Kimi-K3.2-Flash` | WorkBuddy 宿主（生产 run_task 回放核验） | **8/8（100%）** | ✅ 是 | 100% / 100% | 100% | `eval_results/model_eval_replay_月之暗面_Moonshot-AI_Kimi-K3.2-Flash_v2_host.json` |
+| 阿里巴巴（通义千问） | `qwen2.5:0.5b` | 本地 Ollama HTTP API | **1/8（12.5%）** | ❌ 否（`partial_pass`） | 37.5% / 50% | 100% | `eval_results/model_eval_ollama-native_阿里巴巴_通义千问_qwen2.5_0.5b_v2_qwen.json` |
+| Google | `gemma3:1b` | 本地 Ollama HTTP API | **1/8（12.5%）** | ❌ 否（`partial_pass`） | 12.5% / 75% | 100% | `eval_results/model_eval_ollama-native_Google_gemma3_1b_v2_gemma.json` |
+
+> 上表参数准确率均直接取自对应 JSON 的 `aggregate.fixture_param_accuracy` 与 `aggregate.auto_fix_intent_accuracy`（精确值分别为 Qwen 0.375/0.5、Gemma 0.125/0.75）。
+
+### 6.4 v2 复现命令
+
+```bash
+# DeepSeek（LLM_API_KEY 环境变量传入）
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-v4-pro --base-url https://api.deepseek.com/v1 --suite scripts/eval_samples_v2.json --tag v2_pro
+python scripts/run_model_eval.py --provider openai --vendor "DeepSeek" --model deepseek-flash --base-url https://api.deepseek.com/v1 --suite scripts/eval_samples_v2.json --tag v2_flash
+
+# 本地 Ollama
+python scripts/run_model_eval.py --provider ollama-native --vendor "阿里巴巴（通义千问）" --model qwen2.5:0.5b --base-url http://127.0.0.1:11434 --suite scripts/eval_samples_v2.json --tag v2_qwen
+python scripts/run_model_eval.py --provider ollama-native --vendor "Google" --model gemma3:1b --base-url http://127.0.0.1:11434 --suite scripts/eval_samples_v2.json --tag v2_gemma
+
+# WorkBuddy 宿主原始输出回放核验
+python scripts/run_model_eval.py --provider replay --vendor "月之暗面（Moonshot AI）" --model Kimi-K3.2-Flash --responses-file eval_results/workbuddy_host_kimi_v2_raw_outputs.json --suite scripts/eval_samples_v2.json --tag v2_host
+```
