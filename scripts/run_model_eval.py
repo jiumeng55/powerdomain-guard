@@ -75,10 +75,14 @@ def main() -> int:
     ap.add_argument("--api-key-env", default="LLM_API_KEY")
     ap.add_argument("--responses-file", help="replay 模式：宿主模型原始输出 JSON 文件")
     ap.add_argument("--tag", default="", help="输出文件名附加标记")
+    ap.add_argument("--suite", default="scripts/eval_samples.json", help="测试集 JSON 路径（默认 v1，盲测 v2 传 scripts/eval_samples_v2.json）")
     ap.add_argument("--strict", action="store_true", help="若有样例未全部通过则返回非零退出码（默认部分通过也正常落盘并返回 0）")
     args = ap.parse_args()
 
-    suite = json.loads((ROOT / "scripts/eval_samples.json").read_text(encoding="utf-8"))
+    import hashlib
+    from powerdomain_guard.agent import SYSTEM_PLAN_PROMPT
+    prompt_sha = hashlib.sha256(SYSTEM_PLAN_PROMPT.encode("utf-8")).hexdigest()
+    suite = json.loads((ROOT / args.suite).read_text(encoding="utf-8"))
     agent = PowerDomainAgent()
 
     if args.provider == "ollama-native":
@@ -130,6 +134,10 @@ def main() -> int:
         else:
             tool_ok = exec_res["analysis_summary"]["finding_total"] >= 0
 
+        if expected.get("expected_rules"):
+            got_rules = {f.get("rule") for f in findings_brief}
+            tool_ok = tool_ok and set(expected["expected_rules"]).issubset(got_rules)
+
         elim_ok = True
         if "expected_auto_elimination_rate" in expected:
             elim = fix_v.get("auto_key_elimination_rate", 0.0)
@@ -137,7 +145,7 @@ def main() -> int:
 
         grounding_ok = bool(out["summary_grounding_check"]["passed"])
         plan_valid_json = (out["plan_source"] == "llm")
-        passed = fixture_ok and auto_fix_ok and tool_ok and elim_ok and grounding_ok
+        passed = fixture_ok and auto_fix_ok and tool_ok and elim_ok and grounding_ok and plan_valid_json
 
         sample_results.append({
             "id": s["id"],
@@ -184,8 +192,10 @@ def main() -> int:
         "model_version_fingerprint": model_version_fp,
         "integration_mode": args.provider,
         "base_url": base_url,
-        "suite_file": "scripts/eval_samples.json",
+        "suite_file": args.suite.replace("\\", "/"),
         "suite_name": suite["suite_name"],
+        "system_plan_prompt_sha256": prompt_sha,
+        "system_plan_prompt": SYSTEM_PLAN_PROMPT,
         "command": "python " + " ".join([str(Path(sys.argv[0]).relative_to(ROOT)) if Path(sys.argv[0]).is_absolute() and str(sys.argv[0]).startswith(str(ROOT)) else sys.argv[0]] + sys.argv[1:]),
         "aggregate": {
             "total_samples": total,

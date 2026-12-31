@@ -46,5 +46,22 @@ class TestAgentWorkflow(unittest.TestCase):
         self.assertTrue({"R5", "R6", "R7"}.issubset(kc), f"实际位号 {kc}")
 
 
+    def test_sanitize_supports_de_and_fallback_avoids_usb_false_b(self):
+        from powerdomain_guard.agent import _sanitize_plan, _fallback_plan
+        self.assertEqual(_sanitize_plan({"fixture_id": "d"})["fixture_id"], "D")
+        self.assertEqual(_sanitize_plan({"fixture_id": "E"})["fixture_id"], "E")
+        self.assertEqual(_fallback_plan("检查 Type-C USB 充电板的跨域上拉问题")["fixture_id"], "A")
+        self.assertFalse(_fallback_plan("不要自动修复，只检查 A 板")["auto_fix"])
+
+    def test_zero_finding_hallucination_rejected(self):
+        b = PowerDomainAgent()._load_fixture_board("C")
+        ev = {"analysis_summary": {"finding_total": 0}}
+        good = verify_report_grounding("在全部测试工况下未检出跨电源域倒灌路径，finding_total 为 0。", b, ev)
+        bad = verify_report_grounding("检出 3 条跨域倒灌风险，建议立即返工。", b, ev)
+        self.assertTrue(good["passed"])
+        self.assertFalse(bad["passed"])
+
+
 if __name__ == "__main__":
     unittest.main()
+
