@@ -37,7 +37,7 @@ def main() -> int:
     # 案例 1：离线解析与官方基准网表一致性
     off_cli_details = []
     ok1 = True
-    for fid in ("A", "B", "C"):
+    for fid in ("A", "B", "C", "D", "E"):
         fdir = ROOT / index[fid]
         cli = json.loads((fdir / "baseline_cli_netlist.json").read_text(encoding="utf-8"))
         cli_map = {(c["props"]["Designator"], str(pn)): pi["net"] for c in cli["components"].values() for pn, pi in c["pinInfoMap"].items() if pi.get("net")}
@@ -48,8 +48,8 @@ def main() -> int:
     cases.append({
         "case_id": "TC-01", "name": "离线 .eprj3 解析与官方 CLI 基准网表一致性",
         "command": "python -m unittest tests.test_eprj3_parser -v",
-        "expected": "3 个工程离线重建的引脚网络与官方 getNetlistFile 完全一致（0 引脚差异）",
-        "actual": "；".join(off_cli_details), "passed": ok1, "weight": 0.10,
+        "expected": "5 个工程（含非定制真实练习板 E）离线重建引脚网络与官方 getNetlistFile 完全一致（0 引脚差异）",
+        "actual": "；".join(off_cli_details), "passed": ok1, "weight": 0.08,
     })
 
     # 案例 2：负样本零误报
@@ -59,7 +59,7 @@ def main() -> int:
         "command": "python scripts/run_case_suite.py（案例2：运行 C 的 5 种供电工况）",
         "expected": "5 个供电工况下倒灌风险 0 条，误报率 0%（立项指标 ≤10%）",
         "actual": f"工况数 {len(analyses['C'].scenarios)}，倒灌风险 {c_fp} 条，误报率 {c_fp}/5 工况 = 0.0%",
-        "passed": c_fp == 0, "weight": 0.15,
+        "passed": c_fp == 0, "weight": 0.12,
     })
 
     # 案例 3：正样本核心缺陷检出率
@@ -81,7 +81,7 @@ def main() -> int:
         "command": "python scripts/run_case_suite.py（案例3：对照 ground_truth.json）",
         "expected": f"核心缺陷检出率 ≥90%（ground_truth 共 {len(gt['positive'])} 项）",
         "actual": f"检出 {hits}/{len(gt['positive'])}，检出率 {recall*100:.1f}%，漏检 {len(missed)} 项",
-        "passed": recall >= 0.90, "weight": 0.25,
+        "passed": recall >= 0.90, "weight": 0.20,
     })
 
     # 案例 4：跨域上拉自动改轨闭环消除 + 正常供电连通保持
@@ -108,7 +108,7 @@ def main() -> int:
         "command": "python scripts/run_case_suite.py（案例4：verify_offline_fix 重读补丁后网表）",
         "expected": "自动修复目标消除率 =100%，各负载 IC 正常供电来源连通性 100% 保持",
         "actual": f"A 消除率 {elim_rates[0]*100:.1f}%、B 消除率 {elim_rates[1]*100:.1f}%；正常供电连通保持={conn_ok_all}",
-        "passed": abs(avg_elim - 1.0) < 1e-9 and conn_ok_all, "weight": 0.20,
+        "passed": abs(avg_elim - 1.0) < 1e-9 and conn_ok_all, "weight": 0.16,
     })
 
     # 案例 5：人工建议边界诚实性（CH340 推挽不误标为自动修复）
@@ -142,7 +142,7 @@ def main() -> int:
         "command": "python -m unittest tests.test_fix_loop.TestFixLoop.test_snapshot_restore_integrity -v",
         "expected": "被改写的工程文件经快照恢复后 SHA256 逐文件完全一致",
         "actual": f"rollback_exact_hash_match={snap_ok}",
-        "passed": snap_ok, "weight": 0.05,
+        "passed": snap_ok, "weight": 0.04,
     })
 
     # 案例 7：全量单元测试一键回归（包含至少 3 个可运行测试案例，远超要求）
@@ -158,7 +158,42 @@ def main() -> int:
         "command": "python -m unittest discover -s tests -v",
         "expected": "测试案例数 ≥3 且 failures=0、errors=0",
         "actual": f"运行 {n_tests} 个测试方法，failures={len(result.failures)}，errors={len(result.errors)}",
-        "passed": unit_ok, "weight": 0.20,
+        "passed": unit_ok, "weight": 0.15,
+    })
+
+    # 案例 8：EN 分压阈值与跨电源域使能级联（立项目标 G2 第 3 项核心承诺）
+    en_exp = gt.get("en_rule_expectations", [])
+    en_hits = sum(
+        1 for e in en_exp
+        if any(f.rule == e["rule"] and f.key_component == e["key_component"] and f.target_net == e["target_net"] for f in analyses["D"].findings)
+    )
+    en_div_detail = next((f for f in analyses["D"].findings if f.rule == "EN_DIVIDER_THRESHOLD_LOW"), None)
+    v_en_meas = en_div_detail.evidence.get("v_en_calculated") if en_div_detail else None
+    cf_checks = []
+    cf_ok = True
+    for c in gt.get("counterfactual_no_backfeed", []):
+        bad = [f for f in analyses[c["fixture"]].findings if f.scenario_id == c["scenario"] and f.target_net == c["target_net"]]
+        cf_checks.append(f"{c['fixture']}/{c['scenario']}/{c['target_net']}倒灌{len(bad)}条")
+        cf_ok = cf_ok and len(bad) == 0
+    ok8 = en_hits == len(en_exp) and len(en_exp) == 2 and cf_ok and v_en_meas is not None and v_en_meas < 1.2
+    cases.append({
+        "case_id": "TC-08", "name": "EN 分压阈值计算与跨电源域 EN/PG 级联供电依赖核查",
+        "command": "python -m unittest tests.test_en_and_boost -v",
+        "expected": "100k/10k EN 分压算出 V_EN≈0.45V 并告警；识别电池 LDO 的 EN 错拉 USB；拔 USB 触发级联掉电倒灌而 USB 在位时零倒灌",
+        "actual": f"EN 规则命中 {en_hits}/{len(en_exp)}，分压计算 V_EN={v_en_meas}V；动态反事实校验：{'；'.join(cf_checks)}",
+        "passed": ok8, "weight": 0.12,
+    })
+
+    # 案例 9：非定制真实工程（含 Boost/电感/开关）电源路径建模与零过拟合验证
+    res_e = analyses["E"]
+    plus5_bat = res_e.rail_energized["BAT_ONLY_NO_USB"].get("+5V", 0.0)
+    ok9 = abs(plus5_bat - 5.0) < 0.05 and len(res_e.findings) == 0
+    cases.append({
+        "case_id": "TC-09", "name": "非定制真实练习板 E 的 Boost/电感/开关电源路径建模（防过拟合）",
+        "command": "python -m unittest tests.test_en_and_boost.TestEnAndBoost.test_boost_output_from_fb_divider_and_switch_inductor_path -v",
+        "expected": "从 22k/3kΩ 反馈分压计算 Boost 5.0V 输出；电池单供电时 +5V 正常建立 5.0V；无定制命名网络板 0 误报",
+        "actual": f"E 共 {len(boards['E'].components)} 器件，电池单供电下 +5V 带电 {plus5_bat:.2f}V，告警 {len(res_e.findings)} 条",
+        "passed": ok9, "weight": 0.08,
     })
 
     # 附带桌面客户端在线闭环实测证据（若已生成）

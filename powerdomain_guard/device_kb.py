@@ -83,6 +83,8 @@ class CompProfile:
     signal_pins: List[str] = field(default_factory=list)
     anode_pin: str = ""
     cathode_pin: str = ""
+    fb_pin: str = ""
+    vref_v: Optional[float] = None
 
 
 def _find_pins_by_name(comp: Component, pred) -> List[str]:
@@ -156,6 +158,25 @@ class DeviceKB:
         # 电池保护 IC（XB7608 系列）
         if "7608" in name_u:
             return CompProfile(role="protector", kind_label="电池保护芯片", vdd_pins=vdd_pins, gnd_pins=gnd_pins)
+
+        # 机械/拨动电源开关（注意 Source API 放置时位号前缀可能为 U）
+        if "开关" in str(tags) or "SS12D" in name_u or "SS-12D" in name_u or "SS-22D" in name_u:
+            return CompProfile(role="switch", kind_label="电源开关")
+
+        # 非同步 Boost 升压变换器（MT3608 / SX1308 等，典型引脚 SW/GND/FB/EN/IN）
+        boost_in = _find_pins_by_name(comp, lambda nm, pn: nm in ("IN", "VIN"))
+        boost_sw = _find_pins_by_name(comp, lambda nm, pn: nm == "SW")
+        boost_fb = _find_pins_by_name(comp, lambda nm, pn: nm == "FB")
+        boost_en = _find_pins_by_name(comp, lambda nm, pn: nm in ("EN", "CE", "SHDN", "ENABLE"))
+        is_boost = bool(boost_sw and boost_fb and boost_in) and (
+            "3608" in name_u or "1308" in name_u or "升压" in desc or "BOOST" in name_u or "升压" in str(tags)
+        )
+        if is_boost:
+            return CompProfile(
+                role="boost_converter", kind_label="升压变换器(Boost)",
+                vin_pin=boost_in[0], en_pin=boost_en[0] if boost_en else "",
+                fb_pin=boost_fb[0], vref_v=0.6, gnd_pins=gnd_pins,
+            )
 
         # LDO / 线性稳压器
         is_ldo = "线性稳压器" in str(tags) or "LDO" in name_u or (

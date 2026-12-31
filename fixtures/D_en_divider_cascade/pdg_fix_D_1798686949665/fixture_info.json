@@ -1,0 +1,14 @@
+{
+  "id": "D",
+  "title": "EN 分压阈值与跨电源域使能级联依赖板（含两类注入 EN 缺陷）",
+  "generated_by": "嘉立创EDA专业版 lceda-pro CLI",
+  "generated_at": "2026-12-31T11:16:22",
+  "project_id": "6a2265f58a2908617b7193755e7d0f2e2257ea3a0397ac2ec93f72842883e716",
+  "drc_summary": {
+    "total": 38,
+    "counts": {
+      "warn": 38
+    }
+  },
+  "schematic_pins_verified": 61
+}

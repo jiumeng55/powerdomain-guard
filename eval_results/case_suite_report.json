@@ -1,13 +1,13 @@
 {
   "suite": "PowerDomain Guard 立项目标一键验收套件",
-  "generated_at": "2026-12-30T14:38:44",
-  "passed_cases": 7,
-  "total_cases": 7,
+  "generated_at": "2026-12-31T11:17:23",
+  "passed_cases": 9,
+  "total_cases": 9,
   "weighted_completion_percent": 100.0,
   "contest_threshold_percent": 80.0,
   "meets_80_percent_threshold": true,
   "all_cases_passed": true,
-  "unit_test_methods": 17,
+  "unit_test_methods": 23,
   "live_cli_verification": {
     "repo_fixtures_untouched": true,
     "runs": {
@@ -32,10 +32,10 @@
       "case_id": "TC-01",
       "name": "离线 .eprj3 解析与官方 CLI 基准网表一致性",
       "command": "python -m unittest tests.test_eprj3_parser -v",
-      "expected": "3 个工程离线重建的引脚网络与官方 getNetlistFile 完全一致（0 引脚差异）",
-      "actual": "A: 离线60脚/官方60脚, 差异0；B: 离线40脚/官方40脚, 差异0；C: 离线58脚/官方58脚, 差异0",
+      "expected": "5 个工程（含非定制真实练习板 E）离线重建引脚网络与官方 getNetlistFile 完全一致（0 引脚差异）",
+      "actual": "A: 离线60脚/官方60脚, 差异0；B: 离线40脚/官方40脚, 差异0；C: 离线58脚/官方58脚, 差异0；D: 离线61脚/官方61脚, 差异0；E: 离线100脚/官方100脚, 差异0",
       "passed": true,
-      "weight": 0.1
+      "weight": 0.08
     },
     {
       "case_id": "TC-02",
@@ -44,16 +44,16 @@
       "expected": "5 个供电工况下倒灌风险 0 条，误报率 0%（立项指标 ≤10%）",
       "actual": "工况数 5，倒灌风险 0 条，误报率 0/5 工况 = 0.0%",
       "passed": true,
-      "weight": 0.15
+      "weight": 0.12
     },
     {
       "case_id": "TC-03",
       "name": "正样本跨域上拉/桥接/推挽倒灌核心缺陷检出",
       "command": "python scripts/run_case_suite.py（案例3：对照 ground_truth.json）",
-      "expected": "核心缺陷检出率 ≥90%（ground_truth 共 6 项）",
-      "actual": "检出 6/6，检出率 100.0%，漏检 0 项",
+      "expected": "核心缺陷检出率 ≥90%（ground_truth 共 8 项）",
+      "actual": "检出 8/8，检出率 100.0%，漏检 0 项",
       "passed": true,
-      "weight": 0.25
+      "weight": 0.2
     },
     {
       "case_id": "TC-04",
@@ -62,7 +62,7 @@
       "expected": "自动修复目标消除率 =100%，各负载 IC 正常供电来源连通性 100% 保持",
       "actual": "A 消除率 100.0%、B 消除率 100.0%；正常供电连通保持=True",
       "passed": true,
-      "weight": 0.2
+      "weight": 0.16
     },
     {
       "case_id": "TC-05",
@@ -80,16 +80,34 @@
       "expected": "被改写的工程文件经快照恢复后 SHA256 逐文件完全一致",
       "actual": "rollback_exact_hash_match=True",
       "passed": true,
-      "weight": 0.05
+      "weight": 0.04
     },
     {
       "case_id": "TC-07",
       "name": "全量单元测试套件一键回归（≥3 个可运行测试案例）",
       "command": "python -m unittest discover -s tests -v",
       "expected": "测试案例数 ≥3 且 failures=0、errors=0",
-      "actual": "运行 17 个测试方法，failures=0，errors=0",
+      "actual": "运行 23 个测试方法，failures=0，errors=0",
       "passed": true,
-      "weight": 0.2
+      "weight": 0.15
+    },
+    {
+      "case_id": "TC-08",
+      "name": "EN 分压阈值计算与跨电源域 EN/PG 级联供电依赖核查",
+      "command": "python -m unittest tests.test_en_and_boost -v",
+      "expected": "100k/10k EN 分压算出 V_EN≈0.45V 并告警；识别电池 LDO 的 EN 错拉 USB；拔 USB 触发级联掉电倒灌而 USB 在位时零倒灌",
+      "actual": "EN 规则命中 2/2，分压计算 V_EN=0.455V；动态反事实校验：D/BOTH_POWERED/+3V3_BAT倒灌0条；E/BAT_ONLY_NO_USB/+5V倒灌0条",
+      "passed": true,
+      "weight": 0.12
+    },
+    {
+      "case_id": "TC-09",
+      "name": "非定制真实练习板 E 的 Boost/电感/开关电源路径建模（防过拟合）",
+      "command": "python -m unittest tests.test_en_and_boost.TestEnAndBoost.test_boost_output_from_fb_divider_and_switch_inductor_path -v",
+      "expected": "从 22k/3kΩ 反馈分压计算 Boost 5.0V 输出；电池单供电时 +5V 正常建立 5.0V；无定制命名网络板 0 误报",
+      "actual": "E 共 36 器件，电池单供电下 +5V 带电 5.00V，告警 0 条",
+      "passed": true,
+      "weight": 0.08
     }
   ]
 }

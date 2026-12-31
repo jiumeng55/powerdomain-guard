@@ -1,5 +1,7 @@
 {
   "A": "fixtures/A_typec_liion_fault/pdg_fix_A_1798606135368",
   "B": "fixtures/B_uart_5v_3v3_fault/pdg_fix_B_1798606174463",
-  "C": "fixtures/C_protected_ok/pdg_fix_C_1798606240243"
+  "C": "fixtures/C_protected_ok/pdg_fix_C_1798606240243",
+  "D": "fixtures/D_en_divider_cascade/pdg_fix_D_1798686949665",
+  "E": "fixtures/E_boost_555_practice/boost_555_board"
 }

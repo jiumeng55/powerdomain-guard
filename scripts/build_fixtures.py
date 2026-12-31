@@ -133,7 +133,7 @@ async function getDev(uuid) {
   return devCache[uuid];
 }
 
-// 网格化布局：列距 260、行距 200，确保 40 单位短引线互不重叠
+// 网格化布局：列距 420、行距 260，预留密集同侧引脚引线错开长度空间
 const cols = 4;
 const placed = [];
 const errors = [];
@@ -141,8 +141,8 @@ for (let i = 0; i < ROLE_SPECS.length; i++) {
   const s = ROLE_SPECS[i];
   const col = i % cols;
   const row = Math.floor(i / cols);
-  const x = 200 + col * 300;
-  const y = 800 - row * 220;
+  const x = 200 + col * 420;
+  const y = 800 - row * 260;
   const d = await getDev(s.uuid);
   const addR = await eda.sch_SourcePrimitiveComponent.add({
     ...identityReal, libraryUuid: d.libraryUuid, name: d.name, x, y, rotation: 0, mirror: false
@@ -180,15 +180,19 @@ for (let i = 0; i < ROLE_SPECS.length; i++) {
     }
     const dir = { left: [-1, 0], right: [1, 0], top: [0, 1], bottom: [0, -1] }[side] || [1, 0];
     // 对同侧间距过近的引脚，采用水平错开长度以避免标签文字重叠
-    const sameSideClose = pins.some(q => q.pinNumber !== p.pinNumber && (sideMap[String(q.pinNumber)] || side) === side && Math.hypot(q.x - p.x, q.y - p.y) < 35);
-    const L = sameSideClose ? 40 : 40;
+    const sameSidePeers = pins.filter(q => (sideMap[String(q.pinNumber)] || side) === side);
+    const closePeers = sameSidePeers.filter(q => pins.some(r => r.pinNumber !== q.pinNumber && (sideMap[String(r.pinNumber)] || side) === side && Math.hypot(q.x - r.x, q.y - r.y) < 35));
+    let L = 40;
+    if (closePeers.some(q => String(q.pinNumber) === String(p.pinNumber))) {
+      const sorted = [...closePeers].sort((a, b) => (side === 'top' || side === 'bottom') ? (a.x - b.x) : (b.y - a.y));
+      const k = sorted.findIndex(q => String(q.pinNumber) === String(p.pinNumber));
+      L = 50 + k * 30;
+    }
     const ex = p.x + dir[0] * L, ey = p.y + dir[1] * L;
     const w = await eda.sch_SourcePrimitiveWire.add({ ...identityReal, line: [[p.x, p.y], [ex, ey]], net });
     if (!w.ok) errors.push({ role: s.role, pin: p.pinNumber, stage: 'wire', err: w.error });
-    // 网络标签：旋转方向使文字朝外（左引线 180°，其余 0°），错开共线密集锚点
-    if (!sameSideClose) {
-      await eda.sch_SourcePrimitiveAttribute.addNetLabel({ ...identityReal, net, x: ex, y: ey, rotation: dir[0] < 0 ? 180 : 0 });
-    }
+    // 每个连接引脚都放置网络标签，保证官方网表 100% 可靠识别网络归属
+    await eda.sch_SourcePrimitiveAttribute.addNetLabel({ ...identityReal, net, x: ex, y: ey, rotation: dir[0] < 0 ? 180 : 0 });
   }
   placed.push({ role: s.role, designator: des, primitiveId: id });
 }

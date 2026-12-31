@@ -47,5 +47,26 @@
     "u_eeprom": "U5",
     "r_pu_sda": "R5",
     "r_pu_scl": "R6"
+  },
+  "D": {
+    "usbc": "USBC1",
+    "r_cc1": "R1",
+    "r_cc2": "R2",
+    "u_ldo_main": "LDO1",
+    "c_ldo_main_out": "C1",
+    "u_mcu_main": "U1",
+    "r_pu_sda": "R3",
+    "r_pu_scl": "R4",
+    "u_ldo_aux": "LDO2",
+    "r_en_aux_top": "R5",
+    "r_en_aux_bot": "R6",
+    "c_ldo_aux_out": "C2",
+    "u_eeprom_aux": "U2",
+    "j_bat": "U3",
+    "u_ldo_bat": "LDO3",
+    "r_en_bat": "R7",
+    "c_ldo_bat_out": "C3",
+    "u_mcu_bat": "U4",
+    "r_pu_bat_sig": "R8"
   }
 }

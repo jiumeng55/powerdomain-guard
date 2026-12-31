@@ -8,6 +8,9 @@ from .device_kb import is_ground_net
 from .models import BoardData, Scenario
 from .power_graph import PowerGraphModel
 
+# 使能仿真判定的 EN 高电平门限（V），低于该值认为稳压器未使能；阈值风险告警单独用更严格裕量评估
+EN_VIH_SIM_V = 1.2
+
 
 def build_scenarios(m: PowerGraphModel) -> List[Scenario]:
     """生成 5 类有明确工程含义的供电工况。"""
@@ -84,7 +87,19 @@ def compute_energized_rails(m: PowerGraphModel, sc: Scenario) -> Dict[str, float
         changed = False
         for br in m.branches:
             # 注意：不把跨电源桥接电阻视为“正常供电充能”，否则桥接故障会被掩盖成 VBUS 正常供电
-            if br.kind == "diode":
+            if br.kind in ("inductor", "switch") and br.bidirectional:
+                # 电感绕组/闭合开关直流导通（双向），但不绕过场景显式强制的 disabled_rails
+                if br.src_net in energized and br.dst_net not in disabled_rails and not is_ground_net(br.dst_net):
+                    nv = max(0.0, energized[br.src_net] - 0.05)
+                    if nv > energized.get(br.dst_net, 0.0) + 1e-6:
+                        energized[br.dst_net] = nv
+                        changed = True
+                if br.dst_net in energized and br.src_net not in disabled_rails and not is_ground_net(br.src_net):
+                    nv = max(0.0, energized[br.dst_net] - 0.05)
+                    if nv > energized.get(br.src_net, 0.0) + 1e-6:
+                        energized[br.src_net] = nv
+                        changed = True
+            elif br.kind == "diode":
                 # 电源路径二极管：阳极端带电则向阴极单向输送
                 if br.src_net in energized and not is_ground_net(br.dst_net):
                     nv = max(0.0, energized[br.src_net] - br.drop_v)
@@ -104,6 +119,9 @@ def compute_energized_rails(m: PowerGraphModel, sc: Scenario) -> Dict[str, float
                     continue
                 if br.src_net not in energized:
                     continue
+                en_net = br.props.get("en_net") or ""
+                if en_net and compute_en_voltage(m, en_net, energized) < EN_VIH_SIM_V:
+                    continue
                 vin_v = energized[br.src_net]
                 vnom = float(br.props.get("vout_nom") or 3.3)
                 # VBUS 欠压导致 LDO 进入线性压差（dropout）区：输出按输入减约 0.4V 跌落（如 3.2V -> 2.8V），
@@ -114,28 +132,52 @@ def compute_energized_rails(m: PowerGraphModel, sc: Scenario) -> Dict[str, float
                         energized[vout] = nv
                         changed = True
                     continue
-                en_net = br.props.get("en_net") or ""
-                if en_net and is_ground_net(en_net):
-                    continue
-                if en_net and en_net not in energized and en_net != br.src_net:
-                    # EN 由独立上拉电阻连接至电源轨的情况，放宽检查；完全悬空的 EN 视为未使能
-                    pull_sources = _en_pulled_high_sources(m, en_net)
-                    if not (pull_sources & set(energized.keys())):
-                        continue
                 nv = vnom
                 if nv > energized.get(vout, 0.0) + 1e-6:
                     energized[vout] = nv
                     changed = True
+        # 非同步 Boost 升压主动稳压输出：输入达到 UVLO（约 2.0V）且 EN 有效时输出标称电压
+        for vout_net, binfo in m.boost_by_vout.items():
+            if vout_net in disabled_rails:
+                continue
+            vin_net = binfo.get("vin_net") or ""
+            if vin_net not in energized or energized[vin_net] < 2.0:
+                continue
+            en_net = binfo.get("en_net") or ""
+            if en_net and compute_en_voltage(m, en_net, energized) < EN_VIH_SIM_V:
+                continue
+            nv = float(binfo.get("vout_nom") or 5.0)
+            if nv > energized.get(vout_net, 0.0) + 1e-6:
+                energized[vout_net] = nv
+                changed = True
         if not changed:
             break
     return energized
 
 
-def _en_pulled_high_sources(m: PowerGraphModel, en_net: str) -> set:
-    out = set()
+def compute_en_voltage(m: PowerGraphModel, en_net: str, energized: Dict[str, float]) -> float:
+    """按电阻分压节点导纳方程精确计算 EN 网络电压（含 EN 直连电源轨与多上拉情况）。
+
+    若 EN 网络直接被导线接到当前带电电源轨（en_net 在 energized 中），EN 电平等于该电源轨电压；
+    否则按各连接电阻支路（上拉轨与下拉地）的节点方程 V_EN = (Σ V_i/R_i) / (Σ 1/R_i) 求解。
+    """
+    if not en_net:
+        return 0.0
+    if en_net in energized:
+        return float(energized[en_net])
+    num = 0.0
+    den = 0.0
     for br in m.branches:
-        if br.kind == "resistor" and (br.src_net == en_net or br.dst_net == en_net):
-            other = br.dst_net if br.src_net == en_net else br.src_net
-            if not is_ground_net(other):
-                out.add(other)
-    return out
+        if br.kind != "resistor":
+            continue
+        if br.src_net != en_net and br.dst_net != en_net:
+            continue
+        other = br.dst_net if br.src_net == en_net else br.src_net
+        if other == en_net:
+            continue
+        r = max(0.5, float(br.resistance_ohm or 10000.0))
+        g = 1.0 / r
+        den += g
+        if not is_ground_net(other) and other in energized:
+            num += float(energized[other]) * g
+    return (num / den) if den > 0.0 else 0.0

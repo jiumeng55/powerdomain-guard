@@ -309,12 +309,18 @@ class PowerDomainAnalyzer:
     def _check_en_constraints(self) -> List[Finding]:
         out: List[Finding] = []
         m = self.m
+        # 汇总所有稳压器件（LDO 与 Boost）的 EN/VIN/VOUT 信息
+        boost_vout_by_des = {info["component"]: vout for vout, info in m.boost_by_vout.items()}
+        regs = []
         for des, c in m.board.components.items():
             p = m.kb.profile(c)
-            if p.role != "regulator" or not p.en_pin:
-                continue
-            en_net = c.pins[p.en_pin].net if p.en_pin in c.pins else ""
-            vin_net = c.pins[p.vin_pin].net if p.vin_pin in c.pins else ""
+            if p.role in ("regulator", "boost_converter") and p.en_pin:
+                en_net = c.pins[p.en_pin].net if p.en_pin in c.pins else ""
+                vin_net = c.pins[p.vin_pin].net if p.vin_pin in c.pins else ""
+                vout_net = next((c.pins[pn].net for pn in p.vout_pins if pn in c.pins and c.pins[pn].net), "") if p.vout_pins else boost_vout_by_des.get(des, "")
+                regs.append((des, c, p, en_net, vin_net, vout_net))
+
+        for des, c, p, en_net, vin_net, vout_net in regs:
             if not en_net:
                 out.append(Finding(
                     rule="FLOATING_ENABLE", severity="warn", scenario_id="STATIC",
@@ -323,6 +329,58 @@ class PowerDomainAnalyzer:
                     explanation_zh=f"稳压器 {des}（型号 {c.name}）的使能脚 {p.en_pin}（{c.pins[p.en_pin].name}）悬空，LDO 可能无法稳定开启，导致后级电源轨处于间歇半上电状态。",
                     fix_kind="manual_advice", evidence={"en_pin": p.en_pin},
                 ))
+                continue
+
+            # 1) 分压阈值定量核查：收集接在 EN 网络上的上拉电阻（到非地电源网络）与下拉电阻（到地）
+            pullups = []   # (res_des, r_ohm, rail_net)
+            pulldowns = [] # (res_des, r_ohm)
+            for br in m.branches:
+                if br.kind != "resistor" or (br.src_net != en_net and br.dst_net != en_net):
+                    continue
+                other = br.dst_net if br.src_net == en_net else br.src_net
+                if other == en_net or br.resistance_ohm <= 2.0:
+                    continue
+                if is_ground_net(other):
+                    pulldowns.append((br.component, br.resistance_ohm))
+                else:
+                    pullups.append((br.component, br.resistance_ohm, other))
+
+            if pullups and pulldowns:
+                # 取第一组代表性分压对（多上拉节点方程在 compute_en_voltage 中精确处理，这里按主导上拉计算静态阈值）
+                rt_des, r_top, pull_rail = pullups[0]
+                _, r_bot = pulldowns[0]
+                v_src = m.rail_nominal_v.get(pull_rail, 5.0 if pull_rail in m.usb_vbus_nets else (3.7 if pull_rail in m.battery_nets else 3.3))
+                v_en = v_src * r_bot / (r_top + r_bot)
+                if v_en < 1.2:
+                    out.append(Finding(
+                        rule="EN_DIVIDER_THRESHOLD_LOW", severity="warn", scenario_id="STATIC",
+                        source_net=pull_rail, target_net=vout_net,
+                        path=[pull_rail, rt_des, en_net, vout_net], components=[rt_des, des],
+                        estimated_current_ma=0.0, key_component=rt_des, auto_supported=False,
+                        explanation_zh=(
+                            f"使能分压不足：稳压器 {des} 的 EN 网络 {en_net} 由 {pull_rail}（约 {v_src:.2f}V）经上拉电阻 {rt_des}（{r_top:.0f}Ω）"
+                            f"与下拉电阻分压（{r_bot:.0f}Ω）驱动，计算得 EN 电压约 {v_en:.2f}V，低于 1.2V 典型使能门限（更低于保守 VIH 裕量 1.5V），"
+                            f"稳压器可能无法开启，导致输出电源轨 {vout_net} 无法建立或处于半上电间歇状态。"
+                        ),
+                        fix_kind="manual_en_divider",
+                        evidence={"r_top_ohm": r_top, "r_bot_ohm": r_bot, "v_pull_rail": v_src, "v_en_calculated": round(v_en, 3), "en_pin_net": en_net},
+                    ))
+
+            # 2) 跨电源域 EN 上拉依赖核查：EN 经电阻上拉到 USB VBUS，而芯片输入 VIN 来自电池（拔 USB 后即使电池有电也被关断）
+            for rt_des, r_top, pull_rail in pullups:
+                if pull_rail in m.usb_vbus_nets and vin_net in m.battery_nets and vin_net != pull_rail:
+                    out.append(Finding(
+                        rule="EN_CROSS_DOMAIN_USB_DEPENDENCY", severity="warn", scenario_id="BAT_ONLY_NO_USB",
+                        source_net=pull_rail, target_net=vout_net,
+                        path=[pull_rail, rt_des, en_net, des, vout_net], components=[rt_des, des],
+                        estimated_current_ma=0.0, key_component=rt_des, auto_supported=False,
+                        explanation_zh=(
+                            f"跨电源域使能依赖：电池供电稳压器 {des}（VIN 接 {vin_net}）的 EN 脚却经电阻 {rt_des} 上拉到 USB 电源 {pull_rail}。"
+                            f"后果是在「电池单供电（拔掉 USB）」工况下，EN 上拉电源消失，{des} 被关闭，后级电源轨 {vout_net} 在电池有电时也无法输出。"
+                        ),
+                        fix_kind="manual_retarget_en",
+                        evidence={"en_pullup_resistor": rt_des, "en_pullup_net": pull_rail, "regulator_vin_net": vin_net},
+                    ))
         return out
 
 

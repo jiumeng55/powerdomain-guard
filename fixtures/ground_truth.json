@@ -42,6 +42,20 @@
       "rule": "UNPOWERED_RAIL_BACKFEED",
       "target_net": "+3V3",
       "key_component": "R3"
+    },
+    {
+      "fixture": "D",
+      "scenario": "BOTH_POWERED",
+      "rule": "UNPOWERED_RAIL_BACKFEED",
+      "target_net": "+3V3_AUX",
+      "key_component": "R3"
+    },
+    {
+      "fixture": "D",
+      "scenario": "BAT_ONLY_NO_USB",
+      "rule": "UNPOWERED_RAIL_BACKFEED",
+      "target_net": "+3V3_BAT",
+      "key_component": "R8"
     }
   ],
   "negative_fixture": "C",
@@ -72,6 +86,32 @@
       "fixture": "B",
       "note": "CH340C 推挽 5V TXD 倒灌需电平转换器或串联限流电阻方案，不宣称一键改网修复",
       "designator": "U1"
+    }
+  ],
+  "en_rule_expectations": [
+    {
+      "fixture": "D",
+      "rule": "EN_DIVIDER_THRESHOLD_LOW",
+      "key_component": "R5",
+      "target_net": "+3V3_AUX"
+    },
+    {
+      "fixture": "D",
+      "rule": "EN_CROSS_DOMAIN_USB_DEPENDENCY",
+      "key_component": "R7",
+      "target_net": "+3V3_BAT"
+    }
+  ],
+  "counterfactual_no_backfeed": [
+    {
+      "fixture": "D",
+      "scenario": "BOTH_POWERED",
+      "target_net": "+3V3_BAT"
+    },
+    {
+      "fixture": "E",
+      "scenario": "BAT_ONLY_NO_USB",
+      "target_net": "+5V"
     }
   ]
 }

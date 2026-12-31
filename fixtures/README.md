@@ -35,3 +35,12 @@
 # 需本机已安装嘉立创EDA专业版桌面客户端 v4.1.118+（无需登录在线账号，半离线模式即可）
 python scripts/build_fixtures.py
 ```
+
+## 夹具 D 与 E（2026-12-31 增量迭代补充）
+
+| 夹具编号 | 目录 | 器件数 | 用途与注入缺陷真值 |
+| --- | --- | --- | --- |
+| D | `D_en_divider_cascade/` | 19（61 连接脚） | 由 `scripts/build_en_fixture.py` 通过官方 lceda-pro Source API 生成并导出官方基准网表。注入两类 EN 缺陷：① `u_ldo_aux` 的 EN 上拉电阻为 100kΩ、下拉为 10kΩ（5V 输入下 V_EN≈0.45V < 1.2V），导致 `+3V3_AUX` 无法开启并经共享 I²C 总线与上拉电阻倒灌；② `u_ldo_bat` VIN 接电池 `BAT+`，EN 却经 `r_en_bat` 上拉到 USB `VBUS_5V`，导致拔 USB 时即使电池有电 LDO 也被关断，触发 `+3V3_BAT` 掉电与 `BAT+` 倒灌（USB 在位时该路径消失的动态反事实对照）。DRC 0 error / 0 fatalError（仅标签位置 warn）。 |
+| E | `E_boost_555_practice/` | 36（100 连接脚） | 报名前用官方 Skill 与 CLI 制作的真实 555 呼吸灯板（TP4056 + XB7608A + 机械开关 + 功率电感 + MT3608 升压 + NE555），非为测试定制命名（电源轨为 `+5V`、`VBAT_SW`、`BAT+` 等）。用于验证 Boost 反馈分压建模（22k/3kΩ → 5.0V）与开关/电感直流通路，以及对陌生网络命名零过拟合（全工况 0 误报）。 |
+
+另外修复了 `scripts/build_fixtures.py` 中密集同侧引脚引线未错开且漏放网络标签的隐患：现在同侧密脚按 50+30k 错开长度，每个连接引脚都显式放置网络标签，列距扩大至 420。

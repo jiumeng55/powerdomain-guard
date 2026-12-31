@@ -21,6 +21,7 @@ class PowerGraphModel:
     load_ic_info: Dict[str, dict] = field(default_factory=dict)  # designator -> {vdd_nets, signal_nets}
     rail_nominal_v: Dict[str, float] = field(default_factory=dict)
     regulator_by_vout: Dict[str, str] = field(default_factory=dict)  # vout_net -> 稳压器位号
+    boost_by_vout: Dict[str, dict] = field(default_factory=dict)     # vout_net -> {component, vin_net, en_net, vout_nom, vout_source}
     signal_nets_all: List[str] = field(default_factory=list)
     net_to_designators: Dict[str, List[str]] = field(default_factory=dict)
 
@@ -68,6 +69,31 @@ def build_power_graph(board: BoardData, kb: DeviceKB | None = None) -> PowerGrap
                     m.rail_nominal_v[net] = p.vout_nom
                     m.regulator_by_vout[net] = des
 
+        if p.role == "boost_converter":
+            vin_net = c.pins[p.vin_pin].net if p.vin_pin in c.pins else ""
+            en_net = c.pins[p.en_pin].net if p.en_pin and p.en_pin in c.pins else ""
+            fb_net = c.pins[p.fb_pin].net if p.fb_pin in c.pins else ""
+            r_top, top_net, r_bot = _find_fb_divider(board, kb, fb_net)
+            vout_net = top_net if top_net and not is_ground_net(top_net) else ""
+            vout_nom = None
+            vout_source = ""
+            if vout_net and r_top and r_bot and p.vref_v is not None:
+                vout_nom = round(p.vref_v * (1.0 + r_top / r_bot), 3)
+                vout_source = "fb_divider"
+            elif vout_net:
+                vout_nom = _infer_rail_voltage(vout_net, c)
+                vout_source = "net_name_fallback"
+            if vout_net and vout_nom:
+                m.rail_nominal_v[vout_net] = vout_nom
+                m.regulator_by_vout[vout_net] = des
+                m.boost_by_vout[vout_net] = {
+                    "component": des, "vin_net": vin_net, "en_net": en_net,
+                    "vout_nom": vout_nom, "vout_source": vout_source,
+                    "r_fb_top_ohm": r_top, "r_fb_bot_ohm": r_bot, "vref_v": p.vref_v,
+                }
+                if vout_net not in m.load_rail_nets:
+                    m.load_rail_nets.append(vout_net)
+
         if p.role == "load_ic":
             vdd_nets = sorted({c.pins[pn].net for pn in p.vdd_pins if pn in c.pins and c.pins[pn].net})
             signal_nets = sorted({c.pins[pn].net for pn in p.signal_pins if pn in c.pins and c.pins[pn].net and not is_ground_net(c.pins[pn].net)})
@@ -102,6 +128,18 @@ def build_power_graph(board: BoardData, kb: DeviceKB | None = None) -> PowerGrap
                     kind="diode", src_net=an, dst_net=ca, bidirectional=False,
                     resistance_ohm=1.0, drop_v=p.vf, component=des,
                     props={"kind_label": p.kind_label},
+                ))
+
+        elif p.role in ("inductor", "switch"):
+            nets = list(dict.fromkeys(
+                c.pins[pn].net for pn in sorted(c.pins.keys())
+                if c.pins[pn].net and not is_ground_net(c.pins[pn].net)
+            ))
+            if len(nets) >= 2 and nets[0] != nets[1]:
+                m.branches.append(Branch(
+                    kind=p.role, src_net=nets[0], dst_net=nets[1],
+                    bidirectional=True, resistance_ohm=0.2, drop_v=0.0, component=des,
+                    props={"value": c.value, "role": p.role},
                 ))
 
         elif p.role == "charger":
@@ -194,6 +232,26 @@ def build_power_graph(board: BoardData, kb: DeviceKB | None = None) -> PowerGrap
     m.usb_vbus_nets.sort()
     m.battery_nets.sort()
     return m
+
+
+def _find_fb_divider(board: BoardData, kb: DeviceKB, fb_net: str):
+    """从 FB 网络上的电阻网络中找出上拉采样电阻 R_top 与下拉到地电阻 R_bot。"""
+    r_top = r_bot = top_net = None
+    if not fb_net:
+        return None, None, None
+    for des, c in board.components.items():
+        p = kb.profile(c)
+        if p.role != "resistor" or not p.ohms:
+            continue
+        nets = [pi.net for pi in c.pins.values() if pi.net]
+        if fb_net not in nets or len(nets) < 2:
+            continue
+        other = nets[1] if nets[0] == fb_net else nets[0]
+        if is_ground_net(other):
+            r_bot = p.ohms
+        elif r_top is None:
+            r_top, top_net = p.ohms, other
+    return r_top, top_net, r_bot
 
 
 def _sub_role(comp: Component) -> str:

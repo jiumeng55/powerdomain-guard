@@ -46,6 +46,12 @@ class TestEsch2OfflineParser(unittest.TestCase):
     def test_fixture_c_parser_matches_cli(self):
         self._check("C", expected_min_pins=50, expected_components=16)
 
+    def test_fixture_d_parser_matches_cli(self):
+        self._check("D", expected_min_pins=60, expected_components=19)
+
+    def test_fixture_e_parser_matches_cli(self):
+        self._check("E", expected_min_pins=95, expected_components=36)
+
     def _check(self, fid: str, expected_min_pins: int, expected_components: int):
         rel = self.index[fid]
         fdir = ROOT / rel
